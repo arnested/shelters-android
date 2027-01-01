@@ -18,9 +18,12 @@ internal class MapStyleStore(
     /** Returns null if the style is not on the phone and the download fails. */
     fun load(address: String): String? {
         val file = File(directory, "map-${address.substringAfterLast('/')}.json")
-        if (now() - file.lastModified() !in 0 until MAXIMUM_AGE_MILLIS) download(address, file)
-        return if (file.exists()) file.readText() else null
+        val isNew = now() - file.lastModified() in 0 until MAXIMUM_AGE_MILLIS
+        if (!isNew || read(file) == null) download(address, file)
+        return read(file)
     }
+
+    private fun read(file: File): String? = if (file.exists()) file.readText().takeIf(::isStyle) else null
 
     private fun download(
         address: String,
@@ -31,16 +34,23 @@ internal class MapStyleStore(
             connection.connectTimeout = TIMEOUT_MILLIS
             connection.readTimeout = TIMEOUT_MILLIS
             val style = connection.getInputStream().use { it.reader().readText() }
-            if (!JSONObject(style).has("layers")) return
+            if (!isStyle(style)) return
             val temporary = File.createTempFile("map", ".tmp", directory)
             temporary.writeText(style)
             if (!temporary.renameTo(file)) temporary.delete()
         } catch (_: IOException) {
             // The app uses the old copy.
-        } catch (_: JSONException) {
-            // For example the sign-in page of a wireless network.
         }
     }
+
+    /** The answer can be something else, for example the sign-in page of a wireless network. */
+    private fun isStyle(text: String): Boolean =
+        try {
+            val layers = JSONObject(text).getJSONArray("layers")
+            (0 until layers.length()).all { layers.get(it) is JSONObject }
+        } catch (_: JSONException) {
+            false
+        }
 
     private companion object {
         const val MAXIMUM_AGE_MILLIS = 24 * 60 * 60 * 1000L

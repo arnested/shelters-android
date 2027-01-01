@@ -64,6 +64,30 @@ class MapStyleStoreTest {
     }
 
     @Test
+    fun `refuses a style with layers in another form`() {
+        val style = answer
+        store.load(address)
+
+        for (layers in listOf("null", "{}", "[1]", "[null]")) {
+            time += 25 * 60 * 60 * 1000L
+            answer = """{"layers":$layers}"""
+            assertEquals(style, store.load(address), layers)
+        }
+    }
+
+    @Test
+    fun `downloads the style again if the copy is damaged`() {
+        store.load(address)
+        folder.root
+            .listFiles()!!
+            .single()
+            .writeText("""{"layers":""")
+
+        assertEquals(answer, store.load(address))
+        assertEquals(2, requests)
+    }
+
+    @Test
     fun `has no style if the first download fails`() {
         answer = "{}"
         assertNull(store.load(address))
