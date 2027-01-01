@@ -209,10 +209,11 @@ wrapper and GitHub Actions. It does not update these versions:
   [minimum version][target-sdk] that changes every year.
 * The JDK version in `.github/workflows`.
 
-The app contains the licenses of its libraries, because those licenses require it.
-The texts are in the `licenses` folders of `core` and `mobile`. If a new library is
-not in these files, `./gradlew lint` fails. If Dependabot updates MapLibre, compare
-`2-map.txt` with [the license list of MapLibre][maplibre-licenses].
+The app contains the licenses of its libraries, because those licenses require
+it. The texts are in the `licenses` folders of `core` and `mobile`. If a new
+library is not in these files, `./gradlew lint` fails. If Dependabot updates
+MapLibre, compare `2-map.txt` with
+[the license list of MapLibre][maplibre-licenses].
 
 ## License
 
