@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="back">Tilbage</string>
+    <string name="clear">Ryd søgningen</string>
+    <string name="my_location">Vis min placering</string>
+    <string name="website">Hjemmeside</string>
+    <string name="about_map">Kort: OpenFreeMap, © OpenMapTiles, © OpenStreetMaps bidragydere</string>
+    <string name="website_error">Ingen app kan åbne hjemmesiden</string>
+
+    <!-- In Android Auto, these texts replace the texts for cars with built-in Android. -->
+    <string name="nearby_turned_off">Slå placering til på telefonen</string>
+    <string name="permission_message">Appen skal kende din placering for at finde de nærmeste sheltere. Tillad det på telefonen, når det er sikkert. Du kan også søge efter en shelter uden.</string>
+    <string name="permission_denied">Tillad placering for appen i telefonens indstillinger</string>
+    <string name="navigate_error">Telefonen har ingen app, der kan navigere til shelteren</string>
+</resources>

@@ -17,7 +17,14 @@ import androidx.car.app.model.PaneTemplate
 import androidx.car.app.model.Row
 import androidx.car.app.model.Template
 import androidx.core.net.toUri
+import dk.arnested.shelters.core.AppState
+import dk.arnested.shelters.core.descriptionOf
+import dk.arnested.shelters.core.facilityFacts
+import dk.arnested.shelters.core.nameOf
+import dk.arnested.shelters.core.stayFacts
+import dk.arnested.shelters.core.summaryOf
 import dk.arnested.shelters.data.Shelter
+import dk.arnested.shelters.core.R as CoreR
 
 /** The most important facts about one shelter. */
 class ShelterScreen(
@@ -37,8 +44,8 @@ class ShelterScreen(
         pane.addAction(
             Action
                 .Builder()
-                .setTitle(carContext.getString(R.string.navigate))
-                .setIcon(carContext.icon(R.drawable.ic_navigate))
+                .setTitle(carContext.getString(CoreR.string.navigate))
+                .setIcon(carContext.icon(CoreR.drawable.ic_navigate))
                 .setFlags(Action.FLAG_PRIMARY)
                 .setOnClickListener(::navigate)
                 .build(),
@@ -48,7 +55,7 @@ class ShelterScreen(
             pane.addAction(
                 Action
                     .Builder()
-                    .setTitle(carContext.getString(R.string.more))
+                    .setTitle(carContext.getString(CoreR.string.more))
                     .setOnClickListener { screenManager.push(DescriptionScreen(carContext, shelter, description)) }
                     .build(),
             )
@@ -61,7 +68,7 @@ class ShelterScreen(
     }
 
     private fun placeRow(): Row {
-        val row = Row.Builder().setTitle(shelter.municipality ?: carContext.getString(R.string.location))
+        val row = Row.Builder().setTitle(shelter.municipality ?: carContext.getString(CoreR.string.location))
         val distance = state.position.value?.distanceTo(shelter.position)
         joinWithDistance(distance, listOfNotNull(shelter.address)).ifNotEmpty(row::addText)
         return row.build()

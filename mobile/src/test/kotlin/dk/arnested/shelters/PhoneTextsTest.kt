@@ -1,0 +1,58 @@
+package dk.arnested.shelters
+
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import dk.arnested.shelters.car.R as CarR
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36], qualifiers = "da")
+class PhoneTextsTest {
+    private val context = ApplicationProvider.getApplicationContext<Context>()
+
+    @Test
+    fun `distances have fewer digits when they are long`() {
+        assertEquals("0 m", context.distanceText(0.0))
+        assertEquals("450 m", context.distanceText(449.0))
+        assertEquals("1,0 km", context.distanceText(960.0))
+        assertEquals("1,2 km", context.distanceText(1_240.0))
+        assertEquals("10 km", context.distanceText(9_960.0))
+        assertEquals("13 km", context.distanceText(12_600.0))
+    }
+
+    @Test
+    @Config(qualifiers = "en")
+    fun `distances in English have a decimal point`() {
+        assertEquals("1.2 km", context.distanceText(1_240.0))
+    }
+
+    @Test
+    fun `repairs links and ignores texts that are not links`() {
+        assertEquals("http://example.com/a?b=1", webAddressOf(" http://example.com/a?b=1   "))
+        assertEquals("https://www.nst.dk/flyvestationen", webAddressOf("www.nst.dk/flyvestationen"))
+        assertEquals("https://naturskolen.viborg.dk", webAddressOf("naturskolen.viborg.dk      "))
+        assertEquals("https://Www.gredstedbrofdf.dk", webAddressOf("//Www.gredstedbrofdf.dk"))
+        assertNull(webAddressOf("Gratis"))
+        assertNull(webAddressOf("javascript:alert(1)"))
+        assertNull(webAddressOf("  "))
+        assertNull(webAddressOf(null))
+    }
+
+    @Test
+    fun `the texts in Android Auto are about the phone`() {
+        for (text in listOf(
+            CarR.string.nearby_turned_off,
+            CarR.string.permission_message,
+            CarR.string.permission_denied,
+            CarR.string.navigate_error,
+        )) {
+            assertTrue("telefon" in context.getString(text).lowercase(), context.getString(text))
+        }
+    }
+}

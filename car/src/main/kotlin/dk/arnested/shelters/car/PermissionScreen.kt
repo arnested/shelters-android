@@ -10,6 +10,9 @@ import androidx.car.app.model.Action
 import androidx.car.app.model.MessageTemplate
 import androidx.car.app.model.ParkedOnlyOnClickListener
 import androidx.car.app.model.Template
+import dk.arnested.shelters.core.AndroidLocationSource
+import dk.arnested.shelters.core.AppState
+import dk.arnested.shelters.core.R as CoreR
 
 /** Explains why the app needs the position, and asks for it. */
 class PermissionScreen(
@@ -19,12 +22,12 @@ class PermissionScreen(
     override fun onGetTemplate(): Template =
         MessageTemplate
             .Builder(carContext.getString(R.string.permission_message))
-            .setTitle(carContext.getString(R.string.nearby_title))
+            .setTitle(carContext.getString(CoreR.string.nearby_title))
             .setHeaderAction(Action.BACK)
             .addAction(
                 Action
                     .Builder()
-                    .setTitle(carContext.getString(R.string.permission_allow))
+                    .setTitle(carContext.getString(CoreR.string.permission_allow))
                     .setFlags(Action.FLAG_PRIMARY)
                     // The car does not show a permission dialog while it moves.
                     .setOnClickListener(ParkedOnlyOnClickListener.create(::requestPermission))
@@ -32,7 +35,7 @@ class PermissionScreen(
             ).addAction(
                 Action
                     .Builder()
-                    .setTitle(carContext.getString(R.string.search))
+                    .setTitle(carContext.getString(CoreR.string.search))
                     .setOnClickListener { screenManager.push(SearchScreen(carContext, state)) }
                     .build(),
             ).build()

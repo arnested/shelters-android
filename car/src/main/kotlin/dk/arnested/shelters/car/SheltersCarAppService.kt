@@ -6,25 +6,11 @@ import androidx.car.app.CarAppService
 import androidx.car.app.Session
 import androidx.car.app.SessionInfo
 import androidx.car.app.validation.HostValidator
-import dk.arnested.shelters.data.ShelterStore
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
-import java.io.File
+import dk.arnested.shelters.core.AndroidLocationSource
+import dk.arnested.shelters.core.ShelterRepository
 
 /** The car connects to this service and draws the screens that it returns. */
 class SheltersCarAppService : CarAppService() {
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-
-    private val repository by lazy {
-        ShelterRepository(
-            store = ShelterStore(File(filesDir, "shelters")) { assets.open("shelters.geojson") },
-            installedAt = packageManager.getPackageInfo(packageName, 0).lastUpdateTime,
-            scope = scope,
-        )
-    }
-
     // Google's guide uses this list of trusted hosts, but the library marks it as private.
     @SuppressLint("PrivateResource")
     override fun createHostValidator(): HostValidator =
@@ -37,10 +23,6 @@ class SheltersCarAppService : CarAppService() {
                 .build()
         }
 
-    override fun onCreateSession(sessionInfo: SessionInfo): Session = SheltersSession(repository, ::AndroidLocationSource)
-
-    override fun onDestroy() {
-        scope.cancel()
-        super.onDestroy()
-    }
+    override fun onCreateSession(sessionInfo: SessionInfo): Session =
+        SheltersSession(ShelterRepository.shared(this), ::AndroidLocationSource)
 }

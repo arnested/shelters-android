@@ -11,12 +11,14 @@ import androidx.car.app.model.Template
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import dk.arnested.shelters.core.AppState
 import dk.arnested.shelters.data.NearbySite
 import dk.arnested.shelters.data.Position
 import dk.arnested.shelters.data.Site
 import dk.arnested.shelters.data.nearestTo
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
+import dk.arnested.shelters.core.R as CoreR
 
 /**
  * A map and a list of the nearest sites.
@@ -79,7 +81,7 @@ class NearbyScreen(
         return when {
             sites != null && position != null -> {
                 builder
-                    .setTitle(carContext.getString(R.string.nearby_title))
+                    .setTitle(carContext.getString(CoreR.string.nearby_title))
                     .setItemList(list(sites, position))
                     .setOnContentRefreshListener {
                         findNearest()
@@ -89,13 +91,13 @@ class NearbyScreen(
 
             state.locationAllowed.value -> {
                 // The title can change here without a new step, because the list is not ready.
-                val title = if (state.locationTurnedOn.value) R.string.nearby_loading else R.string.nearby_turned_off
+                val title = if (state.locationTurnedOn.value) CoreR.string.nearby_loading else R.string.nearby_turned_off
                 builder.setTitle(carContext.getString(title)).setLoading(true).build()
             }
 
             else -> {
                 builder
-                    .setTitle(carContext.getString(R.string.nearby_title))
+                    .setTitle(carContext.getString(CoreR.string.nearby_title))
                     .setItemList(ItemList.Builder().setNoItemsMessage(carContext.getString(R.string.nearby_not_allowed)).build())
                     .build()
             }
@@ -123,19 +125,19 @@ class NearbyScreen(
         ActionStrip
             .Builder()
             .addAction(
-                carContext.iconAction(R.string.search, R.drawable.ic_search) {
+                carContext.iconAction(CoreR.string.search, CoreR.drawable.ic_search) {
                     screenManager.push(SearchScreen(carContext, state))
                 },
             ).apply {
                 if (!state.locationAllowed.value) {
                     addAction(
-                        carContext.iconAction(R.string.permission_allow, R.drawable.ic_location) {
+                        carContext.iconAction(CoreR.string.permission_allow, CoreR.drawable.ic_location) {
                             screenManager.push(PermissionScreen(carContext, state))
                         },
                     )
                 }
             }.addAction(
-                carContext.iconAction(R.string.about, R.drawable.ic_info) {
+                carContext.iconAction(CoreR.string.about, CoreR.drawable.ic_info) {
                     screenManager.push(AboutScreen(carContext, state))
                 },
             ).build()

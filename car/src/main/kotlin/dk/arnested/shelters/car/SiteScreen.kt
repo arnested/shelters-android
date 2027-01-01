@@ -11,6 +11,9 @@ import androidx.car.app.model.ItemList
 import androidx.car.app.model.ListTemplate
 import androidx.car.app.model.Row
 import androidx.car.app.model.Template
+import dk.arnested.shelters.core.AppState
+import dk.arnested.shelters.core.nameOf
+import dk.arnested.shelters.core.stayFacts
 import dk.arnested.shelters.data.Site
 
 /** A site with one shelter goes directly to that shelter. */

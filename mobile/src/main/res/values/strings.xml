@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="back">Back</string>
+    <string name="clear">Clear the search</string>
+    <string name="my_location">Show my location</string>
+    <string name="website">Website</string>
+    <string name="about_map">Map: OpenFreeMap, © OpenMapTiles, © OpenStreetMap contributors</string>
+    <string name="website_error">No app can open the website</string>
+    <string name="distance_meters" translatable="false">%1$d m</string>
+    <string name="distance_kilometers" translatable="false">%1$s km</string>
+
+    <!-- In Android Auto, these texts replace the texts for cars with built-in Android. -->
+    <string name="nearby_turned_off">Turn on location on the phone</string>
+    <string name="permission_message">The app needs your location to find the nearest shelters. When it is safe, allow it on the phone. You can also search for a shelter without it.</string>
+    <string name="permission_denied">Allow location for the app in the settings of the phone</string>
+    <string name="navigate_error">The phone has no app that can navigate to the shelter</string>
+</resources>

@@ -1,4 +1,4 @@
-package dk.arnested.shelters.car
+package dk.arnested.shelters.core
 
 import android.Manifest.permission.ACCESS_COARSE_LOCATION
 import android.Manifest.permission.ACCESS_FINE_LOCATION
@@ -23,10 +23,10 @@ import kotlinx.coroutines.flow.callbackFlow
 interface LocationSource {
     val isAllowed: Boolean
 
-    /** False while location is turned off for all apps in the car. */
+    /** False while location is turned off for all apps. */
     fun isTurnedOn(): Flow<Boolean>
 
-    /** The position of the car. Collect it only when [isAllowed] is true. */
+    /** The position of the car or phone. Collect it only when [isAllowed] is true. */
     fun positions(): Flow<Position>
 }
 

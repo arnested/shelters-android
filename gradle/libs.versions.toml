@@ -1,34 +1,46 @@
 # Dependabot updates the versions in this file.
 
 [versions]
+activity = "1.13.1"
 android-gradle = "9.5.3"
 car-app = "1.8.0"
+compose-bom = "2026.12.00"
 core = "1.20.0"
 coroutines = "1.11.0"
 kotlin = "2.5.0"
 ktlint = "1.8.0"
 lifecycle = "2.11.1"
+maplibre = "13.9.0"
 robolectric = "4.18.1"
 serialization = "1.13.0"
 spotless = "8.12.0"
 test-core = "1.7.0"
 
 [libraries]
+activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity" }
 androidx-core = { module = "androidx.core:core-ktx", version.ref = "core" }
 androidx-lifecycle = { module = "androidx.lifecycle:lifecycle-runtime-ktx", version.ref = "lifecycle" }
+androidx-lifecycle-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
 androidx-test-core = { module = "androidx.test:core", version.ref = "test-core" }
 car-app = { module = "androidx.car.app:app", version.ref = "car-app" }
 car-app-automotive = { module = "androidx.car.app:app-automotive", version.ref = "car-app" }
 car-app-testing = { module = "androidx.car.app:app-testing", version.ref = "car-app" }
+compose-bom = { module = "androidx.compose:compose-bom", version.ref = "compose-bom" }
+compose-material3 = { module = "androidx.compose.material3:material3" }
+compose-ui-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4" }
+compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest" }
 coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test-junit", version.ref = "kotlin" }
 ktlint = { module = "com.pinterest.ktlint:ktlint-cli", version.ref = "ktlint" }
+# The normal version needs Vulkan, which some older phones do not have.
+maplibre = { module = "org.maplibre.gl:android-sdk-opengl", version.ref = "maplibre" }
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
 serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "android-gradle" }
 android-library = { id = "com.android.library", version.ref = "android-gradle" }
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }

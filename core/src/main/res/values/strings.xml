@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Shelters</string>
+
+    <string name="nearby_title">Nearby shelters</string>
+    <string name="nearby_loading">Finding shelters near you</string>
+
+    <string name="permission_allow">Allow location</string>
+
+    <string name="search">Search</string>
+    <string name="search_hint">Name, town or municipality</string>
+    <string name="search_help">Search for a shelter by name, town or municipality</string>
+    <string name="search_nothing">No shelters found</string>
+
+    <string name="shelter">Shelter</string>
+    <string name="shelter_in">Shelter in %1$s</string>
+    <string name="location">Location</string>
+    <plurals name="shelters">
+        <item quantity="one">%1$d shelter</item>
+        <item quantity="other">%1$d shelters</item>
+    </plurals>
+    <plurals name="places">
+        <item quantity="one">%1$d place</item>
+        <item quantity="other">%1$d places</item>
+    </plurals>
+
+    <string name="booking_yes">Can be booked</string>
+    <string name="booking_no">Cannot be booked</string>
+    <string name="booking_mixed">Some can be booked</string>
+    <string name="payment_yes">Payment</string>
+    <string name="payment_no">Free</string>
+    <string name="payment_mixed">Partly free</string>
+    <string name="water_yes">Water tap</string>
+    <string name="water_no">No water tap</string>
+    <string name="water_mixed">Water tap at times</string>
+    <string name="season_all_year">Open all year</string>
+    <string name="season_part_of_year">Open part of the year</string>
+    <string name="accessibility_full">Wheelchair accessible</string>
+    <string name="accessibility_partial">Partly wheelchair accessible</string>
+    <string name="accessibility_none">Not wheelchair accessible</string>
+
+    <string name="navigate">Navigate</string>
+    <string name="more">More</string>
+
+    <string name="about">About</string>
+    <string name="about_source">Data from GeoFA, @geodanmark</string>
+    <string name="about_license">License: CC BY 4.0</string>
+    <string name="about_changed">Newest change: %1$s</string>
+    <string name="about_version">App version: %1$s</string>
+</resources>

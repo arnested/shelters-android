@@ -1,0 +1,166 @@
+package dk.arnested.shelters
+
+import android.content.Context
+import android.widget.Toast
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.BottomSheetScaffold
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SmallFloatingActionButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.rememberBottomSheetScaffoldState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.launch
+import dk.arnested.shelters.core.R as CoreR
+
+private val PEEK_HEIGHT = 300.dp
+private val HANDLE_HEIGHT = 48.dp
+private val SHEET_CORNER = 28.dp
+private val SIDE_PANEL_WIDTH = 380.dp
+
+/** A map and a panel. The panel is at the side if the screen is wider than it is high. */
+@Composable
+fun PhoneScreen(
+    model: PhoneModel,
+    onAllowLocation: () -> Unit,
+    map: @Composable (Dp, Modifier) -> Unit = { creditPadding, modifier -> ShelterMap(model, creditPadding, modifier) },
+) {
+    val query by model.query.collectAsStateWithLifecycle()
+    val pages by model.pages.collectAsStateWithLifecycle()
+    BackHandler(enabled = pages.isNotEmpty() || query.isNotEmpty()) { model.goBack() }
+
+    BoxWithConstraints {
+        if (maxWidth > maxHeight) {
+            Row {
+                Surface(
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    modifier = Modifier.fillMaxHeight(),
+                ) {
+                    Panel(
+                        model = model,
+                        onAllowLocation = onAllowLocation,
+                        modifier =
+                            Modifier
+                                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Start + WindowInsetsSides.Top))
+                                .width(SIDE_PANEL_WIDTH),
+                    )
+                }
+                val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+                MapArea(model, onAllowLocation, Modifier.weight(1f), map, covered = bottom)
+            }
+        } else {
+            val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+            SheetLayout(
+                model = model,
+                page = pages.lastOrNull(),
+                onAllowLocation = onAllowLocation,
+                panelHeight = maxHeight - top - HANDLE_HEIGHT,
+                map = map,
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SheetLayout(
+    model: PhoneModel,
+    page: Page?,
+    onAllowLocation: () -> Unit,
+    panelHeight: Dp,
+    map: @Composable (Dp, Modifier) -> Unit,
+) {
+    val scaffold = rememberBottomSheetScaffoldState()
+    val scope = rememberCoroutineScope()
+    val focus = LocalFocusManager.current
+    LaunchedEffect(page) {
+        if (page != null) focus.clearFocus()
+        // The user sees the place on the map and the most important facts at the same time.
+        if (page?.position != null) scaffold.bottomSheetState.partialExpand()
+    }
+    BottomSheetScaffold(
+        scaffoldState = scaffold,
+        sheetPeekHeight = PEEK_HEIGHT + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
+        sheetContent = {
+            Panel(
+                model = model,
+                onAllowLocation = onAllowLocation,
+                onSearchFocus = { scope.launch { scaffold.bottomSheetState.expand() } },
+                modifier = Modifier.height(panelHeight),
+            )
+        },
+    ) { padding ->
+        // The round corners of the panel cover only the lowest part of the map.
+        MapArea(
+            model,
+            onAllowLocation,
+            Modifier.padding(bottom = padding.calculateBottomPadding() - SHEET_CORNER),
+            map,
+            covered = SHEET_CORNER,
+        )
+    }
+}
+
+@Composable
+private fun MapArea(
+    model: PhoneModel,
+    onAllowLocation: () -> Unit,
+    modifier: Modifier,
+    map: @Composable (Dp, Modifier) -> Unit,
+    covered: Dp,
+) {
+    val context = LocalContext.current
+    Box(modifier.fillMaxSize()) {
+        map(covered, Modifier.fillMaxSize())
+        SmallFloatingActionButton(
+            onClick = { model.onMyPosition(context, onAllowLocation) },
+            modifier =
+                Modifier
+                    .align(Alignment.BottomEnd)
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.End))
+                    .padding(end = 16.dp, bottom = covered + 16.dp),
+        ) {
+            Icon(painterResource(CoreR.drawable.ic_location), stringResource(R.string.my_location))
+        }
+    }
+}
+
+private fun PhoneModel.onMyPosition(
+    context: Context,
+    onAllowLocation: () -> Unit,
+) {
+    when {
+        !state.locationAllowed.value -> onAllowLocation()
+        !state.locationTurnedOn.value -> Toast.makeText(context, R.string.nearby_turned_off, Toast.LENGTH_LONG).show()
+        else -> showMyPosition()
+    }
+}

@@ -28,8 +28,13 @@ jobs:
         with:
           name: reports
           path: '*/build/reports/'
-      - name: Upload app
+      - name: Upload the app for cars
         uses: actions/upload-artifact@v7
         with:
           name: shelters-automotive
           path: automotive/build/outputs/apk/release/*.apk
+      - name: Upload the app for phones
+        uses: actions/upload-artifact@v7
+        with:
+          name: shelters-mobile
+          path: mobile/build/outputs/apk/release/*.apk

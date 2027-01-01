@@ -27,6 +27,12 @@ import androidx.car.app.testing.TestCarContext
 import androidx.car.app.testing.TestScreenManager
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ApplicationProvider
+import dk.arnested.shelters.core.AndroidLocationSource
+import dk.arnested.shelters.core.AppState
+import dk.arnested.shelters.core.LocationSource
+import dk.arnested.shelters.core.ShelterRepository
+import dk.arnested.shelters.core.descriptionOf
+import dk.arnested.shelters.core.nameOf
 import dk.arnested.shelters.data.Position
 import dk.arnested.shelters.data.ShelterStore
 import kotlinx.coroutines.CoroutineScope
@@ -116,7 +122,12 @@ class ScreensTest {
     private fun Row.lines() = texts.map { it.toString() }
 
     private fun Row.hasDistance() =
-        texts.any { text -> text.toCharSequence().let { it is android.text.Spanned && it.getSpans(0, 1, DistanceSpan::class.java).any() } }
+        texts.any { text ->
+            text.toCharSequence().let {
+                it is android.text.Spanned &&
+                    it.getSpans(0, 1, DistanceSpan::class.java).any()
+            }
+        }
 
     private val ignored = object : OnDoneCallback {}
 

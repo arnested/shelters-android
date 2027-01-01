@@ -16,6 +16,10 @@ updates:
       exclude:
         - androidx.*
         - com.android.*
+    ignore:
+      # The versions for globes, such as 2026.11.2-globe, are for tests, but they look newer.
+      - dependency-name: org.maplibre.gl:android-sdk*
+        versions: ['[2000,)']
     groups:
       # These versions depend on each other.
       kotlin:

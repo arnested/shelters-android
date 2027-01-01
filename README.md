@@ -1,14 +1,18 @@
-# Shelters for Android Automotive
+# Shelters for Android
 
-This app helps a driver to find a shelter in Denmark. It runs in cars that have
-Android Automotive OS with Google built in.
+This app helps you to find a shelter in Denmark. It runs on three types of
+screens:
+
+* phones and tablets with Android 10 or newer
+* cars with Android Auto, which shows the app from the phone
+* cars with Android Automotive OS, which have Google built in
 
 The app can:
 
 * show the nearest shelters on a map and in a list
 * search for shelters by name, town, road or municipality
 * show facts such as the number of places, booking, payment and water
-* start navigation to a shelter in the navigation app of the car
+* start navigation to a shelter in the navigation app of the phone or the car
 
 The app is in Danish and English. The descriptions of the shelters are mostly in
 Danish.
@@ -23,15 +27,20 @@ When the app opens and the last check is more than a day old, it downloads a new
 file. If the app cannot read the new file, or if the file has fewer than 1,000
 shelters, the app keeps the old file.
 
+The map on the phone comes from [OpenFreeMap], which uses data from
+OpenStreetMap. It is free and needs no key. Without a network connection, the
+phone shows the parts of the map that you looked at before. The shelters are
+always on the map.
+
 ## Modules
 
 | Module | Content |
 | --- | --- |
 | `data` | Reads, groups, searches and downloads shelters, without Android |
-| `car` | The screens and the position of the car |
+| `core` | Texts, the position and the copy of the data, for phones and cars |
+| `car` | The screens in cars |
 | `automotive` | The app for Android Automotive OS |
-
-An app for Android Auto can use the `data` and `car` modules too.
+| `mobile` | The app for phones, which also has the screens for Android Auto |
 
 ## Build
 
@@ -48,7 +57,38 @@ If the formatting is wrong, correct it with this command:
 ./gradlew spotlessApply
 ```
 
-## Run the app
+## Run the app on a phone
+
+Connect a phone, or start an emulator with a system image for phones. Install
+the app with this command:
+
+```bash
+./gradlew :mobile:installDebug
+```
+
+## Run the app in Android Auto
+
+Google's [Desktop Head Unit][dhu] shows Android Auto on your computer. It needs a
+real phone.
+
+1. Install the Desktop Head Unit:
+
+   ```bash
+   "$ANDROID_HOME"/cmdline-tools/latest/bin/sdkmanager "extras;google;auto"
+   ```
+
+2. Open the settings of Android Auto on the phone. Tap the version ten times to
+   turn on the developer mode.
+3. In the menu of the same page, select "Start head unit server".
+4. Install the app on the phone.
+5. Connect the phone with a USB cable, and run these commands:
+
+   ```bash
+   adb forward tcp:5277 tcp:5277
+   "$ANDROID_HOME"/extras/google/auto/desktop-head-unit
+   ```
+
+## Run the app for Android Automotive OS
 
 Use an emulator with a system image for Android Automotive that includes Google
 Play. Install the app with this command:
@@ -60,23 +100,22 @@ Play. Install the app with this command:
 The car hides the buttons on the map after about ten seconds. To see them again,
 tap the map.
 
-A real car installs this type of app only from Google Play. The app is not on
-Google Play yet, but you can [test it in your own car](#test-in-a-real-car).
+A real car installs these apps only from Google Play. The app is not on Google
+Play yet, but you can [test it in your own car](#test-in-a-real-car).
 
 ## Release
 
 Push a tag such as `v1.0.0`. A workflow downloads the newest shelters, runs the
-tests, and adds the app to a release on GitHub.
+tests, and adds the app for phones and the app for cars to a release on GitHub.
 
-The app in the release has a temporary test signature. Google Play does not
-accept it. Before you install a new release in an emulator, uninstall the old
-one.
+The apps in the release have a temporary test signature. Google Play does not
+accept it. Before you install a new release, uninstall the old one.
 
 ## Test in a real car
 
-You need a car with Google Play and a developer account in the
-[Play Console][play-console]. An internal test has no review of the quality rules
-for cars.
+You need a developer account in the [Play Console][play-console]. You also need a
+car with Google Play, or a phone and a car with Android Auto. An internal test
+has no review of the quality rules for cars.
 
 ### Make the upload key
 
@@ -106,36 +145,46 @@ these steps one time:
 4. Keep a copy of the key and the password in a safe place. Never add them to
    this repository.
 
-### Build the package
+### Build the packages
 
 ```bash
-./gradlew :automotive:bundleRelease -PversionName=1.0.0 -PversionCode=1
+./gradlew bundleRelease -PversionName=1.0.0 -PversionCode=1
 ```
 
-The package is `automotive/build/outputs/bundle/release/automotive-release.aab`.
-Use a higher `versionCode` for each upload.
+The command makes two packages:
+
+* `automotive/build/outputs/bundle/release/automotive-release.aab` for Android
+  Automotive OS
+* `mobile/build/outputs/bundle/release/mobile-release.aab` for phones and Android
+  Auto
+
+Use a higher `versionCode` for each upload. Google Play needs different numbers
+for the two packages. That is why the build adds a digit: 0 for phones and 1 for
+cars. For example, `versionCode` 3 becomes 30 and 31.
 
 ### Upload the package
 
 1. In the Play Console, create an app with the package name
    `dk.arnested.shelters`.
 2. Go to "Test and release", "Advanced settings", "Form factors". Add Android
-   Automotive OS, and select the dedicated release track for it.
+   Automotive OS, and select the dedicated release track for it. Add Android
+   Auto too.
 3. Go to "Test and release", "Testing", "Internal testing". Add the Google
-   account that you use in the car to the list of testers.
-4. Create a release for Android Automotive OS, and upload the package.
-5. Open the link for testers with the same Google account, and accept the test.
+   account that you use in the car and on the phone to the list of testers.
+4. Create a release for Android Automotive OS, and upload the package for it.
+5. Create a release for phones, and upload the package for phones.
+6. Open the link for testers with the same Google account, and accept the test.
    The link can take some hours to work the first time.
-6. Install the app from Google Play in the car.
+7. Install the app from Google Play in the car or on the phone.
 
 ## Maintenance
 
 Dependabot opens pull requests every month for libraries, plugins, the Gradle
 wrapper and GitHub Actions. It does not update these versions:
 
-* `compileSdk` in `car/build.gradle.kts` and `automotive/build.gradle.kts`. If a
-  new library needs a higher version, the build of the pull request fails.
-* `targetSdk` in `automotive/build.gradle.kts`. Google Play has a
+* `compileSdk` in `build.gradle.kts`. If a new library needs a higher version,
+  the build of the pull request fails.
+* `targetSdk` in `build.gradle.kts`. Google Play has a
   [minimum version][target-sdk] that changes every year.
 * The JDK version in `.github/workflows`.
 
@@ -144,8 +193,11 @@ wrapper and GitHub Actions. It does not update these versions:
 The code has the [MIT License](LICENSE.md).
 
 The data is from GeoFA, [@geodanmark][terms], and has the license
-[CC BY 4.0][cc-by].
+[CC BY 4.0][cc-by]. The map is from OpenFreeMap, © OpenMapTiles and © OpenStreetMap
+contributors.
 
+[OpenFreeMap]: https://openfreemap.org
+[dhu]: https://developer.android.com/training/cars/testing/dhu
 [arnested/shelters]: https://github.com/arnested/shelters
 [target-sdk]: https://developer.android.com/google/play/requirements/target-sdk
 [play-console]: https://play.google.com/console

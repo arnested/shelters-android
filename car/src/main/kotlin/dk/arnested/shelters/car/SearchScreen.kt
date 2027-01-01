@@ -9,10 +9,13 @@ import androidx.car.app.model.ItemList
 import androidx.car.app.model.SearchTemplate
 import androidx.car.app.model.Template
 import androidx.lifecycle.lifecycleScope
+import dk.arnested.shelters.core.AppState
+import dk.arnested.shelters.core.ShelterIndex
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import dk.arnested.shelters.core.R as CoreR
 
 /** New results do not count as a step, so the list can change for every letter. */
 class SearchScreen(
@@ -58,7 +61,7 @@ class SearchScreen(
                 .setHeaderAction(Action.BACK)
                 .setShowKeyboardByDefault(query.isEmpty() && !leaving)
                 .setInitialSearchText(query)
-                .setSearchHint(carContext.getString(R.string.search_hint))
+                .setSearchHint(carContext.getString(CoreR.string.search_hint))
         val index = state.index.value
         if (index == null || leaving) return builder.setLoading(true).build()
         return builder.setItemList(results(index)).build()
@@ -88,7 +91,7 @@ class SearchScreen(
 
     private fun results(index: ShelterIndex): ItemList {
         val limit = carContext.rowLimit(ConstraintManager.CONTENT_LIMIT_TYPE_LIST, MOST_ROWS)
-        val message = if (query.isBlank()) R.string.search_help else R.string.search_nothing
+        val message = if (query.isBlank()) CoreR.string.search_help else CoreR.string.search_nothing
         return ItemList
             .Builder()
             .setNoItemsMessage(carContext.getString(message))

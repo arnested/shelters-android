@@ -1,16 +1,97 @@
+import com.android.build.api.dsl.ApplicationExtension
+import com.android.build.api.dsl.CommonExtension
+import com.android.build.api.dsl.LibraryExtension
+
 plugins {
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.android.library) apply false
+    alias(libs.plugins.kotlin.compose) apply false
     alias(libs.plugins.kotlin.jvm) apply false
     alias(libs.plugins.kotlin.serialization) apply false
     alias(libs.plugins.spotless)
+}
+
+// README describes how to make the key. It must never be in this repository.
+val uploadKeyFile = providers.gradleProperty("uploadKeyFile").orNull
+
+/** The same for all Android modules. */
+fun CommonExtension.configureAndroid() {
+    compileSdk {
+        version =
+            release(37) {
+                minorApiLevel = 2
+            }
+    }
+    defaultConfig.minSdk = 29
+
+    compileOptions.apply {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    lint.apply {
+        warningsAsErrors = true
+        // Dependabot reports new versions. A new release must not break the build.
+        disable += setOf("AndroidGradlePluginVersion", "GradleDependency", "NewerVersionAvailable")
+    }
+
+    testOptions.unitTests.isIncludeAndroidResources = true
+}
+
+subprojects {
+    plugins.withId("com.android.library") {
+        extensions.configure<LibraryExtension> { configureAndroid() }
+    }
+
+    // The app for phones and the app for cars are one app on Google Play.
+    plugins.withId("com.android.application") {
+        extensions.configure<ApplicationExtension> {
+            configureAndroid()
+
+            defaultConfig {
+                applicationId = "dk.arnested.shelters"
+                targetSdk = 36
+                versionName = providers.gradleProperty("versionName").getOrElse("dev")
+            }
+
+            signingConfigs {
+                if (uploadKeyFile != null) {
+                    create("upload") {
+                        storeFile = file(uploadKeyFile)
+                        storePassword = providers.gradleProperty("uploadKeyPassword").get()
+                        keyAlias = "upload"
+                        keyPassword = storePassword
+                    }
+                }
+            }
+
+            buildTypes {
+                named("release") {
+                    // Without the upload key, the build uses a temporary test key. Google Play does not accept it.
+                    signingConfig = signingConfigs.findByName("upload") ?: signingConfigs.getByName("debug")
+                }
+            }
+
+            lint {
+                checkDependencies = true
+                // README describes when to change the target SDK.
+                disable += "OldTargetApi"
+            }
+        }
+    }
 }
 
 spotless {
     val ktlintVersion = libs.versions.ktlint.get()
     kotlin {
         target("*/src/**/*.kt")
-        ktlint(ktlintVersion)
+        // The names of functions that draw on the screen start with a capital letter.
+        ktlint(ktlintVersion).editorConfigOverride(
+            mapOf(
+                "ktlint_code_style" to "ktlint_official",
+                "ktlint_function_naming_ignore_when_annotated_with" to "Composable",
+            ),
+        )
     }
     kotlinGradle {
         target("*.gradle.kts", "*/*.gradle.kts")

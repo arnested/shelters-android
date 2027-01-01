@@ -23,7 +23,7 @@ dependencies {
 }
 
 tasks.test {
-    val bundled = rootProject.file("car/src/main/assets/shelters.geojson")
+    val bundled = rootProject.file("core/src/main/assets/shelters.geojson")
     inputs.file(bundled).withPathSensitivity(PathSensitivity.NONE)
     systemProperty("bundledShelters", bundled.path)
 }

@@ -16,4 +16,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "shelters-android"
 
-include(":automotive", ":car", ":data")
+include(":automotive", ":car", ":core", ":data", ":mobile")
