@@ -72,5 +72,17 @@ class SiteTest {
         assertEquals("Skoven", commonName(listOf("Skoven", "Stranden")))
         // A shared start of a word is not a name.
         assertEquals("Strandby Nord", commonName(listOf("Strandby Nord", "Strandbakken")))
+        // A shared start of a number or of a text in parentheses is not a name.
+        assertEquals("Ahl Plantage", commonName(listOf("Ahl Plantage 441", "Ahl Plantage 442")))
+        assertEquals("Hvidbjerg", commonName(listOf("Hvidbjerg Shelter(kan bookes)", "Hvidbjerg shelter(kan ikke bookes)")))
+    }
+
+    @Test
+    fun `the name of a site can be at the end`() {
+        assertEquals(
+            "Shelterplads ved Skelhøj",
+            commonName(listOf("Shelter (44458) - Shelterplads ved Skelhøj", "Shelter (44511) - Shelterplads ved Skelhøj")),
+        )
+        assertEquals("Nordre Plads", commonName(listOf("Nordre Plads", "Søndre Plads")))
     }
 }

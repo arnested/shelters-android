@@ -80,6 +80,8 @@ private fun sortKey(name: String): String = name.lowercase().replace(number) { i
 private const val SHORTEST_COMMON_NAME = 5
 private val trailingNoise =
     Regex("""(?:[\s\-–,.:(/]+|\b(?:shelter|shelters|sheltere|nr|no)\b)+$""", RegexOption.IGNORE_CASE)
+private val leadingNoise =
+    Regex("""^(?:[\s\-–,.:()/\d]+|\b(?:shelter|shelters|sheltere|nr|no)\b)+""", RegexOption.IGNORE_CASE)
 private val genericName =
     Regex("""(?:shelter|shelters|sheltere|shelterplads|shelterpladsen)(?: (?:i|ved|på|v))?""", RegexOption.IGNORE_CASE)
 
@@ -87,10 +89,30 @@ private val genericName =
 internal fun commonName(names: List<String>): String? {
     val first = names.firstOrNull() ?: return null
     if (names.all { it == first }) return first
-    val prefix = names.reduce { a, b -> a.commonPrefixWith(b, ignoreCase = true) }
-    val cutsWord =
-        prefix.isNotEmpty() && prefix.last().isLetter() && names.any { it.length > prefix.length && it[prefix.length].isLetter() }
-    val wholeWords = if (cutsWord) prefix.dropLastWhile { it.isLetter() } else prefix
-    val name = wholeWords.replace(trailingNoise, "")
-    return if (name.length < SHORTEST_COMMON_NAME || genericName.matches(name)) first else name
+    return listOf(commonStart(names), commonEnd(names)).firstOrNull { it.length >= SHORTEST_COMMON_NAME && !genericName.matches(it) }
+        ?: first
 }
+
+private fun commonStart(names: List<String>): String {
+    val prefix = names.reduce { a, b -> a.commonPrefixWith(b, ignoreCase = true) }
+
+    // A part of a word, of a number or of a text in parentheses is not a name.
+    fun cuts(isPart: (Char) -> Boolean) =
+        prefix.isNotEmpty() && isPart(prefix.last()) && names.any { it.length > prefix.length && isPart(it[prefix.length]) }
+    val whole =
+        when {
+            cuts(Char::isLetter) -> prefix.dropLastWhile(Char::isLetter)
+            cuts(Char::isDigit) -> prefix.dropLastWhile(Char::isDigit)
+            else -> prefix
+        }
+    val closed = if (whole.lastIndexOf('(') > whole.lastIndexOf(')')) whole.substringBeforeLast('(') else whole
+    return closed.replace(trailingNoise, "")
+}
+
+/** For example "Shelter (1) - Skelhøj" and "Shelter (2) - Skelhøj" give "Skelhøj". */
+private fun commonEnd(names: List<String>): String =
+    names
+        .map { it.replace(leadingNoise, "") }
+        .distinct()
+        .singleOrNull()
+        .orEmpty()
