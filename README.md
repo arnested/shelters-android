@@ -10,7 +10,8 @@ screens:
 The app can:
 
 * show the nearest shelters on a map and in a list
-* search for shelters by name, town, road or municipality
+* search for shelters by name, town, road or municipality. On the phone, the map
+  moves to the results and shows only them
 * show facts such as the number of places, booking, payment and water
 * start navigation to a shelter in the navigation app of the phone or the car
 

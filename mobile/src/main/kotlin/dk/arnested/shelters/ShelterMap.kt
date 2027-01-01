@@ -7,6 +7,8 @@ import android.net.Network
 import android.os.Handler
 import android.os.Looper
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -20,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -31,13 +34,16 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dk.arnested.shelters.data.Position
 import dk.arnested.shelters.data.Site
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import org.maplibre.android.MapLibre
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
+import org.maplibre.android.geometry.LatLngBounds
 import org.maplibre.android.maps.MapLibreMap
+import org.maplibre.android.maps.MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE
 import org.maplibre.android.maps.MapLibreMapOptions
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
@@ -100,6 +106,14 @@ private const val CLUSTER_RADIUS = 45
 private const val LAST_CLUSTER_ZOOM = 12
 private const val TAP_RADIUS_DP = 16
 private const val MOVE_MILLIS = 800
+private const val MARGINS_SETTLE_MILLIS = 100L
+
+/** The smallest area that the map shows, so that it does not zoom in more on one result than on a site. */
+private const val LEAST_LATITUDES = 0.02
+private const val LEAST_LONGITUDES = 0.035
+
+/** Space for the whole marker at the edge of the map. */
+private val MARKER_MARGIN = 20.dp
 
 private val denmark =
     CameraPosition
@@ -108,11 +122,15 @@ private val denmark =
         .zoom(5.6)
         .build()
 
-/** All sites on a map. A bubble with a number replaces sites that are close to each other. */
+/**
+ * All sites on a map, or only the results during a search.
+ * A bubble with a number replaces sites that are close to each other.
+ * The panel covers the lowest part of the map.
+ */
 @Composable
 fun ShelterMap(
     model: PhoneModel,
-    creditPadding: Dp,
+    covered: Dp,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -123,8 +141,10 @@ fun ShelterMap(
     val index by model.state.index.collectAsStateWithLifecycle()
     val position by model.state.position.collectAsStateWithLifecycle()
     val pages by model.pages.collectAsStateWithLifecycle()
-    val sites = index?.sites.orEmpty()
-    val sitesById = remember(sites) { sites.associateBy { it.shelters.first().id } }
+    val results by model.results.collectAsStateWithLifecycle()
+    val allSites = index?.sites.orEmpty()
+    val sites = results ?: allSites
+    val sitesById = remember(allSites) { allSites.associateBy { it.shelters.first().id } }
 
     val view = rememberMapView(context, model.camera ?: denmark, background)
     var map by remember { mutableStateOf<MapLibreMap?>(null) }
@@ -162,8 +182,8 @@ fun ShelterMap(
                 addSheltersLayers(context, hasLetters = true)
             }
     }
-    LaunchedEffect(map, creditPadding) {
-        map?.uiSettings?.placeCredits(with(density) { (creditPadding + 4.dp).roundToPx() })
+    LaunchedEffect(map, covered) {
+        map?.uiSettings?.placeCredits(with(density) { (covered + 4.dp).roundToPx() })
     }
     LaunchedEffect(style, sites) { style?.show(SITES, sites.map(::featureOf)) }
     LaunchedEffect(style, position) { style?.show(ME, listOfNotNull(position?.let(::featureOf))) }
@@ -171,15 +191,71 @@ fun ShelterMap(
         val selected = pages.lastOrNull()?.position
         style?.show(SELECTED, listOfNotNull(selected?.let(::featureOf)))
     }
+    val margins by rememberUpdatedState(marginsOf(covered))
     LaunchedEffect(map) {
         val ready = map ?: return@LaunchedEffect
+        ready.addOnCameraMoveStartedListener { if (it == REASON_API_GESTURE) model.area = null }
         model.targets.collect {
-            val zoom = maxOf(it.zoom, ready.cameraPosition.zoom)
-            ready.animateCamera(CameraUpdateFactory.newLatLngZoom(it.position.toLatLng(), zoom), MOVE_MILLIS)
+            model.area = null
+            when (it) {
+                is Target.Place -> {
+                    val zoom = maxOf(it.zoom, ready.cameraPosition.zoom)
+                    ready.animateCamera(CameraUpdateFactory.newLatLngZoom(it.position.toLatLng(), zoom), MOVE_MILLIS)
+                }
+
+                // The next effect moves the map.
+                is Target.Area -> {
+                    model.area = areaOf(it.positions)
+                }
+
+                is Target.Earlier -> {
+                    ready.animateCamera(CameraUpdateFactory.newCameraPosition(it.camera), MOVE_MILLIS)
+                }
+            }
         }
+    }
+    LaunchedEffect(map, model.area, margins) {
+        val bounds = model.area ?: return@LaunchedEffect
+        // The margins change many times while the keyboard opens or closes.
+        delay(MARGINS_SETTLE_MILLIS)
+        map?.animateCamera(with(margins) { CameraUpdateFactory.newLatLngBounds(bounds, left, top, right, bottom) }, MOVE_MILLIS)
     }
 
     AndroidView(factory = { view }, modifier = modifier)
+}
+
+private data class Margins(
+    val left: Int,
+    val top: Int,
+    val right: Int,
+    val bottom: Int,
+)
+
+/** The parts of the map that have no room for a result. */
+@Composable
+private fun marginsOf(covered: Dp): Margins {
+    val density = LocalDensity.current
+    val insets = WindowInsets.safeDrawing
+    val marker = with(density) { MARKER_MARGIN.roundToPx() }
+    return Margins(
+        left = marker,
+        top = marker + insets.getTop(density),
+        right = marker + insets.getRight(density, LocalLayoutDirection.current),
+        bottom = marker + with(density) { covered.roundToPx() },
+    )
+}
+
+internal fun areaOf(positions: List<Position>): LatLngBounds {
+    val latitudes = positions.map { it.latitude }
+    val longitudes = positions.map { it.longitude }
+    val extraLatitudes = (LEAST_LATITUDES - (latitudes.max() - latitudes.min())).coerceAtLeast(0.0) / 2
+    val extraLongitudes = (LEAST_LONGITUDES - (longitudes.max() - longitudes.min())).coerceAtLeast(0.0) / 2
+    return LatLngBounds.from(
+        latitudes.max() + extraLatitudes,
+        longitudes.max() + extraLongitudes,
+        latitudes.min() - extraLatitudes,
+        longitudes.min() - extraLongitudes,
+    )
 }
 
 @Composable

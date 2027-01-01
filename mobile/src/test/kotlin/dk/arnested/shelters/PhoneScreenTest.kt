@@ -5,6 +5,8 @@ import androidx.activity.ComponentActivity
 import androidx.compose.material3.Text
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotFocused
+import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -12,8 +14,16 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import dk.arnested.shelters.core.AppState
 import dk.arnested.shelters.core.LocationSource
 import dk.arnested.shelters.core.ShelterRepository
@@ -179,7 +189,7 @@ class PhoneScreenTest {
 
         assertEquals(listOf<Page>(Page.OfShelter(site.shelters.single())), model.pages.value)
         val target = runBlocking { withTimeout(1_000) { model.targets.first() } }
-        assertEquals(site.position, target.position)
+        assertEquals(site.position, assertIs<Target.Place>(target).position)
     }
 
     @Test
@@ -239,6 +249,68 @@ class PhoneScreenTest {
         val panel = compose.onNodeWithText("Sheltere tæt på").fetchSemanticsNode().boundsInRoot
         val map = compose.onNodeWithText("map").fetchSemanticsNode().boundsInRoot
         assertTrue(panel.right <= map.left)
+    }
+
+    @Test
+    fun `the map stays visible during a search`() {
+        start()
+        val screen = compose.onRoot().fetchSemanticsNode().boundsInRoot
+
+        compose.onNode(hasSetTextAction()).performClick()
+        search("skov")
+
+        val field = compose.onNode(hasSetTextAction())
+        val top = field.fetchSemanticsNode().boundsInRoot.top
+        assertTrue(top in screen.height * 0.45f..screen.height * 0.65f, "$top of ${screen.height}")
+
+        field.performTouchInput { swipeUp(endY = -500f) }
+        compose.onAllNodes(hasScrollToIndexAction()).onFirst().performTouchInput { swipeUp() }
+        compose.waitForIdle()
+        assertEquals(top, field.fetchSemanticsNode().boundsInRoot.top, 2f)
+    }
+
+    private fun setKeyboard(height: Dp) {
+        val bottom = with(compose.density) { height.roundToPx() }
+        val insets = WindowInsetsCompat.Builder().setInsets(WindowInsetsCompat.Type.ime(), Insets.of(0, 0, 0, bottom)).build()
+        compose.runOnUiThread {
+            ViewCompat.dispatchApplyWindowInsets(compose.activity.findViewById(android.R.id.content), insets)
+        }
+        compose.waitForIdle()
+    }
+
+    @Test
+    fun `the search field stays above the keyboard and the back button closes the keyboard first`() {
+        val model = start()
+        compose.onNode(hasSetTextAction()).performClick()
+        setKeyboard(330.dp)
+        search("skov")
+
+        val field = compose.onNode(hasSetTextAction()).fetchSemanticsNode().boundsInRoot
+        val screen = compose.onRoot().fetchSemanticsNode().boundsInRoot
+        val keyboardTop = screen.height - with(compose.density) { 330.dp.toPx() }
+        assertTrue(field.bottom < keyboardTop - with(compose.density) { 150.dp.toPx() }, "$field")
+        assertTrue(field.top > with(compose.density) { 160.dp.toPx() }, "$field")
+
+        goBack()
+        assertEquals("skov", model.query.value)
+        compose.onNode(hasSetTextAction()).assertIsNotFocused()
+        setKeyboard(0.dp)
+        goBack()
+        assertEquals("", model.query.value)
+    }
+
+    @Test
+    @Config(qualifiers = "da-w320dp-h470dp")
+    fun `the map stays visible on a small screen`() {
+        start()
+        search("skov")
+
+        val top =
+            compose
+                .onNode(hasSetTextAction())
+                .fetchSemanticsNode()
+                .boundsInRoot.top
+        assertTrue(top >= with(compose.density) { 120.dp.toPx() }, "$top")
     }
 
     @Test

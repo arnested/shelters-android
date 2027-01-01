@@ -39,7 +39,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
@@ -71,7 +70,6 @@ fun Panel(
     model: PhoneModel,
     onAllowLocation: () -> Unit,
     modifier: Modifier = Modifier,
-    onSearchFocus: () -> Unit = {},
 ) {
     val pages by model.pages.collectAsStateWithLifecycle()
     val position by model.state.position.collectAsStateWithLifecycle()
@@ -79,7 +77,7 @@ fun Panel(
         val page = pages.lastOrNull()
         key(page) {
             when (page) {
-                null -> SiteList(model, onAllowLocation, onSearchFocus)
+                null -> SiteList(model, onAllowLocation)
                 is Page.OfSite -> SitePage(page.site, model)
                 is Page.OfShelter -> ShelterPage(page.shelter, position, model)
                 Page.About -> AboutPage(model)
@@ -92,12 +90,11 @@ fun Panel(
 private fun SiteList(
     model: PhoneModel,
     onAllowLocation: () -> Unit,
-    onSearchFocus: () -> Unit,
 ) {
     val query by model.query.collectAsStateWithLifecycle()
     val sites by model.sites.collectAsStateWithLifecycle()
     Row(Modifier.padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        SearchField(query, model::search, onSearchFocus, Modifier.weight(1f))
+        SearchField(query, model::search, Modifier.weight(1f))
         IconButton(onClick = model::openAbout) {
             Icon(painterResource(CoreR.drawable.ic_info), stringResource(CoreR.string.about))
         }
@@ -119,14 +116,13 @@ private fun SiteList(
 private fun SearchField(
     query: String,
     onChange: (String) -> Unit,
-    onFocus: () -> Unit,
     modifier: Modifier,
 ) {
     val focus = LocalFocusManager.current
     TextField(
         value = query,
         onValueChange = onChange,
-        modifier = modifier.onFocusChanged { if (it.isFocused) onFocus() },
+        modifier = modifier,
         placeholder = { Text(stringResource(CoreR.string.search_hint), maxLines = 1, overflow = TextOverflow.Ellipsis) },
         leadingIcon = { Icon(painterResource(CoreR.drawable.ic_search), null) },
         trailingIcon = {
