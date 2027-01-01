@@ -36,13 +36,13 @@ class NearbyScreen(
     private var listedFrom: Position? = null
     private var measuredFrom: Position? = null
 
+    /** The user comes back to this screen, so the next template is free. It can have new sites. */
+    private var isBack = false
+
     init {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                // The user comes back to this screen, so the step is free.
-                val moved = distanceFrom(listedFrom)
-                if (moved != null && moved > OUTDATED_METERS) findNearest()
-
+                isBack = true
                 combine(state.index, state.position, state.locationAllowed, state.locationTurnedOn) { _, _, _, _ -> }
                     .collect { onChange() }
             }
@@ -70,7 +70,15 @@ class NearbyScreen(
         measuredFrom = position
     }
 
+    private fun findNearestAfterDrive() {
+        if (!isBack) return
+        isBack = false
+        val moved = distanceFrom(listedFrom)
+        if (moved != null && moved > OUTDATED_METERS) findNearest()
+    }
+
     override fun onGetTemplate(): Template {
+        findNearestAfterDrive()
         val builder =
             PlaceListMapTemplate
                 .Builder()
@@ -133,7 +141,7 @@ class NearbyScreen(
                 if (!state.locationAllowed.value) {
                     addAction(
                         carContext.iconAction(CoreR.string.permission_allow, CoreR.drawable.ic_location) {
-                            screenManager.push(LocationPermissionScreen(carContext, state, range))
+                            screenManager.push(LocationPermissionScreen(carContext, state))
                         },
                     )
                 } else if (!range.allowed.value) {

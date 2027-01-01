@@ -38,6 +38,6 @@ class SheltersSession(
         // The car allows five steps in a row. The permission screen goes on top of the
         // first real screen, so that closing it gives the step back.
         carContext.getCarService(ScreenManager::class.java).push(nearby)
-        return LocationPermissionScreen(carContext, state, range)
+        return LocationPermissionScreen(carContext, state) { SearchScreen(carContext, state, range) }
     }
 }

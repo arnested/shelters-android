@@ -61,7 +61,8 @@ abstract class PermissionScreen(
 class LocationPermissionScreen(
     carContext: CarContext,
     private val state: AppState,
-    private val range: RangeState,
+    /** Null if the driver comes from a screen that has the search. The search from here takes one more of the five steps. */
+    private val createSearch: (() -> Screen)? = null,
 ) : PermissionScreen(
         carContext,
         title = CoreR.string.nearby_title,
@@ -75,12 +76,14 @@ class LocationPermissionScreen(
         return state.locationAllowed.value
     }
 
-    override fun otherAction(): Action =
-        Action
-            .Builder()
-            .setTitle(carContext.getString(CoreR.string.search))
-            .setOnClickListener { screenManager.push(SearchScreen(carContext, state, range)) }
-            .build()
+    override fun otherAction(): Action? =
+        createSearch?.let { create ->
+            Action
+                .Builder()
+                .setTitle(carContext.getString(CoreR.string.search))
+                .setOnClickListener { screenManager.push(create()) }
+                .build()
+        }
 }
 
 class RangePermissionScreen(

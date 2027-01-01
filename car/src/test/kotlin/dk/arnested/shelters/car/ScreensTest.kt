@@ -39,6 +39,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.filterNotNull
 import org.junit.Rule
 import org.junit.rules.TemporaryFolder
@@ -72,7 +73,8 @@ class ScreensTest {
     ) : LocationSource {
         override fun isTurnedOn(): Flow<Boolean> = turnedOn
 
-        override fun positions(): Flow<Position> = position.filterNotNull()
+        /** A channel, as in the real source, so that a position takes the same way to the screens. */
+        override fun positions(): Flow<Position> = callbackFlow { position.filterNotNull().collect { trySend(it) } }
     }
 
     private class FakeRangeSource(
@@ -223,6 +225,44 @@ class ScreensTest {
     }
 
     @Test
+    fun `the first list after a drive has the new sites`() {
+        locations.position.value = silkeborg
+        val screen = startApp()
+        val before = nearbyTemplate(screen)
+        before.actionStrip!!
+            .actions
+            .last()
+            .click()
+        locations.position.value = copenhagen
+        idle()
+
+        screens.pop()
+
+        // The car can ask for the list before the app does anything else.
+        val first = nearbyTemplate(screen)
+        assertNotEquals(before.itemList!!.rows().map { it.title() }, first.itemList!!.rows().map { it.title() })
+        // A second new list takes one more of the five steps.
+        idle()
+        assertEquals(first.itemList, nearbyTemplate(screen).itemList)
+    }
+
+    @Test
+    fun `finds new sites when the app comes back after a drive`() {
+        locations.position.value = silkeborg
+        val screen = startApp()
+        val before = nearbyTemplate(screen)
+
+        val lifecycle = carContext.lifecycleOwner.registry
+        lifecycle.currentState = Lifecycle.State.CREATED
+        locations.position.value = copenhagen
+        idle()
+        lifecycle.currentState = Lifecycle.State.RESUMED
+        idle()
+
+        assertNotEquals(before.itemList!!.rows().map { it.title() }, nearbyTemplate(screen).itemList!!.rows().map { it.title() })
+    }
+
+    @Test
     fun `asks for the position first`() {
         locations.isAllowed = false
 
@@ -263,6 +303,29 @@ class ScreensTest {
         val rows = search("silkeborg")
         assertEquals(6, rows.size)
         assertTrue(rows.none { it.hasDistance() })
+    }
+
+    /** The car allows five steps in a row. The list, the permission, search, site, shelter and description are six. */
+    @Test
+    fun `the permission screen has no search when the list is below it`() {
+        locations.isAllowed = false
+        startApp()
+        screens.pop()
+        nearbyTemplate().actionStrip!!.actions[1].click()
+
+        val template = assertIs<MessageTemplate>(assertIs<LocationPermissionScreen>(screens.top).onGetTemplate())
+
+        assertEquals(listOf("Tillad placering"), template.actions.map { it.title.toString() })
+    }
+
+    @Test
+    fun `searches from the first permission screen`() {
+        locations.isAllowed = false
+        val template = assertIs<MessageTemplate>(startApp().onGetTemplate())
+
+        template.actions.last().click()
+
+        assertEquals(6, search("silkeborg").size)
     }
 
     @Test

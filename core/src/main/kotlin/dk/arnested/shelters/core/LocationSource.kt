@@ -11,14 +11,18 @@ import android.content.pm.PackageManager.PERMISSION_GRANTED
 import android.location.Location
 import android.location.LocationManager
 import android.os.Build
+import android.os.SystemClock
 import androidx.core.content.ContextCompat
 import androidx.core.location.LocationListenerCompat
 import androidx.core.location.LocationManagerCompat
 import androidx.core.location.LocationRequestCompat
 import dk.arnested.shelters.data.Position
 import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.launch
+import java.util.concurrent.TimeUnit
 
 interface LocationSource {
     val isAllowed: Boolean
@@ -63,9 +67,25 @@ class AndroidLocationSource(
     @SuppressLint("MissingPermission")
     override fun positions(): Flow<Position> =
         callbackFlow {
-            val listener = LocationListenerCompat { trySend(it.toPosition()) }
+            var hasNewPosition = false
+            val listener =
+                LocationListenerCompat {
+                    hasNewPosition = true
+                    trySend(it.toPosition())
+                }
             try {
-                lastKnownLocation()?.let { trySend(it.toPosition()) }
+                lastKnownLocation()?.let {
+                    if (it.isRecent()) {
+                        trySend(it.toPosition())
+                    } else {
+                        // The car can be far from there now. An old position is better than nothing in a
+                        // parking garage, but the first position decides which shelters the app shows.
+                        launch {
+                            delay(PATIENCE_MILLIS)
+                            if (!hasNewPosition) trySend(it.toPosition())
+                        }
+                    }
+                }
                 provider()?.let {
                     val request =
                         LocationRequestCompat
@@ -98,11 +118,17 @@ class AndroidLocationSource(
         ).firstOrNull { it in available }
     }
 
+    private fun Location.isRecent() = SystemClock.elapsedRealtimeNanos() - elapsedRealtimeNanos < RECENT_NANOS
+
     private fun Location.toPosition() = Position(latitude, longitude)
 
     companion object {
         val PERMISSIONS = listOf(ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION)
         private const val INTERVAL_MILLIS = 5_000L
         private const val DISTANCE_METERS = 50f
+        private const val PATIENCE_MILLIS = 20_000L
+
+        /** A car on a motorway drives about four kilometers in this time. */
+        private val RECENT_NANOS = TimeUnit.MINUTES.toNanos(2)
     }
 }
