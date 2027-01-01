@@ -13,6 +13,7 @@ The app can:
 * search for shelters by name, town, road or municipality. On the phone, the map
   moves to the results and shows only them
 * show facts such as the number of places, booking, payment and water
+* open the website for a booking, call the number or write an email, on the phone
 * start navigation to a shelter in the navigation app of the phone or the car
 * tell if the car can reach a shelter on the energy that is left in the battery
   or the tank. Some cars do not give this information to apps

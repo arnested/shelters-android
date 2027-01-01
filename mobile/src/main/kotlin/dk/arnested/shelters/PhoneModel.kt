@@ -108,6 +108,9 @@ class PhoneModel(
     /** What the map shows again when the user clears the search. */
     private var cameraBeforeSearch: CameraPosition? = null
 
+    /** The user chose what the map shows, so the first position must not move it. */
+    private var isMapMoved = false
+
     /** The map moves to each target one time. */
     val targets: Flow<Target> = mutableTargets.receiveAsFlow()
 
@@ -138,8 +141,15 @@ class PhoneModel(
         viewModelScope.launch {
             val position = state.position.filterNotNull().first()
             when {
-                query.value.isNotBlank() -> cameraBeforeSearch = position.toCamera(AREA_ZOOM)
-                pages.value.isEmpty() -> mutableTargets.trySend(Target.Place(position, AREA_ZOOM))
+                isMapMoved -> {}
+
+                query.value.isNotBlank() -> {
+                    cameraBeforeSearch = position.toCamera(AREA_ZOOM)
+                }
+
+                pages.value.isEmpty() -> {
+                    mutableTargets.trySend(Target.Place(position, AREA_ZOOM))
+                }
             }
         }
         viewModelScope.launch {
@@ -195,6 +205,17 @@ class PhoneModel(
         }
         mutablePages.update { it.dropLast(1) }
         if (closed.position != null) showResults()
+    }
+
+    /** A move during a search does not count, because the map goes back after it. */
+    fun onMapMovedByHand() {
+        area = null
+        if (query.value.isBlank()) isMapMoved = true
+    }
+
+    /** The user asked for their position, so the map shows it when it comes. */
+    fun expectPosition() {
+        isMapMoved = false
     }
 
     fun showMyPosition() {

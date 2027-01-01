@@ -161,7 +161,9 @@ fun ShelterMap(
             it.uiSettings.isRotateGesturesEnabled = false
             it.uiSettings.isTiltGesturesEnabled = false
             it.addOnCameraIdleListener { model.camera = it.cameraPosition }
-            it.addOnMapClickListener { point -> it.onTap(context, point) { id -> onTap(id) } }
+            it.addOnMapClickListener { point ->
+                it.onTap(context, point) { id -> onTap(id) }.also { isHit -> if (isHit) model.onMapMovedByHand() }
+            }
             map = it
         }
     }
@@ -194,7 +196,7 @@ fun ShelterMap(
     val margins by rememberUpdatedState(marginsOf(covered))
     LaunchedEffect(map) {
         val ready = map ?: return@LaunchedEffect
-        ready.addOnCameraMoveStartedListener { if (it == REASON_API_GESTURE) model.area = null }
+        ready.addOnCameraMoveStartedListener { if (it == REASON_API_GESTURE) model.onMapMovedByHand() }
         model.targets.collect {
             model.area = null
             when (it) {

@@ -66,6 +66,10 @@ fun PhoneScreen(
     val density = LocalDensity.current
     val focus = LocalFocusManager.current
     val keyboard = WindowInsets.ime
+    val askForLocation = {
+        model.expectPosition()
+        onAllowLocation()
+    }
     BackHandler(enabled = pages.isNotEmpty() || query.isNotEmpty()) {
         // This runs before the keyboard can close itself.
         if (keyboard.getBottom(density) > 0) focus.clearFocus() else model.goBack()
@@ -80,7 +84,7 @@ fun PhoneScreen(
                 ) {
                     Panel(
                         model = model,
-                        onAllowLocation = onAllowLocation,
+                        onAllowLocation = askForLocation,
                         modifier =
                             Modifier
                                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Start + WindowInsetsSides.Top))
@@ -88,14 +92,14 @@ fun PhoneScreen(
                     )
                 }
                 val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-                MapArea(model, onAllowLocation, Modifier.weight(1f), map, covered = bottom)
+                MapArea(model, askForLocation, Modifier.weight(1f), map, covered = bottom)
             }
         } else {
             val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
             SheetLayout(
                 model = model,
                 page = pages.lastOrNull(),
-                onAllowLocation = onAllowLocation,
+                onAllowLocation = askForLocation,
                 height = maxHeight,
                 top = top,
                 map = map,
@@ -186,6 +190,7 @@ private fun PhoneModel.onMyPosition(
     context: Context,
     onAllowLocation: () -> Unit,
 ) {
+    expectPosition()
     when {
         !state.locationAllowed.value -> onAllowLocation()
         !state.locationTurnedOn.value -> Toast.makeText(context, R.string.nearby_turned_off, Toast.LENGTH_LONG).show()

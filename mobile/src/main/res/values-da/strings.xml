@@ -6,6 +6,10 @@
     <string name="website">Hjemmeside</string>
     <string name="about_map">Kort: OpenFreeMap, © OpenMapTiles, © OpenStreetMaps bidragydere</string>
     <string name="website_error">Ingen app kan åbne hjemmesiden</string>
+    <string name="call">Ring op</string>
+    <string name="call_error">Ingen app kan ringe op</string>
+    <string name="email">Skriv mail</string>
+    <string name="email_error">Ingen app kan skrive en mail</string>
 
     <!-- In Android Auto, these texts replace the texts for cars with built-in Android. -->
     <string name="nearby_turned_off">Slå placering til på telefonen</string>

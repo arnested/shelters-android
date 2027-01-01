@@ -214,6 +214,49 @@ class PhoneModelTest {
     }
 
     @Test
+    fun `the first position does not move a map that the user moved`() {
+        position.value = null
+        start()
+        moves.clear()
+        model.onMapMovedByHand()
+
+        position.value = silkeborg
+        pass(1_000)
+
+        assertEquals(emptyList(), moves)
+    }
+
+    @Test
+    fun `the first position moves the map when the user asks for it`() {
+        position.value = null
+        start()
+        moves.clear()
+        model.onMapMovedByHand()
+        model.expectPosition()
+
+        position.value = silkeborg
+        pass(1_000)
+
+        assertEquals(silkeborg, assertIs<Target.Place>(moves.single()).position)
+    }
+
+    @Test
+    fun `the map goes back to the place of the user after a search`() {
+        position.value = null
+        start()
+        model.camera = camera
+        model.onMapMovedByHand()
+        search("nyord")
+        position.value = silkeborg
+        pass(1_000)
+        moves.clear()
+
+        search("")
+
+        assertEquals(listOf<Target>(Target.Earlier(camera)), moves)
+    }
+
+    @Test
     fun `one result gives an area of a few kilometers`() {
         val area = areaOf(listOf(silkeborg))
 

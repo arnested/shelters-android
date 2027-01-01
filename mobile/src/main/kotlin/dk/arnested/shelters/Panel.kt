@@ -9,6 +9,7 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -20,10 +21,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
@@ -35,8 +38,13 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -73,9 +81,16 @@ fun Panel(
 ) {
     val pages by model.pages.collectAsStateWithLifecycle()
     val position by model.state.position.collectAsStateWithLifecycle()
+    val scrolling = rememberSaveableStateHolder()
+    var open by remember { mutableStateOf(pages) }
+    LaunchedEffect(pages) {
+        // The list and the pages below this one keep their scroll position. A closed page starts at the top again.
+        for (closed in open - pages.toSet()) scrolling.removeState(keyOf(closed))
+        open = pages
+    }
     Column(modifier) {
         val page = pages.lastOrNull()
-        key(page) {
+        scrolling.SaveableStateProvider(keyOf(page)) {
             when (page) {
                 null -> SiteList(model, onAllowLocation)
                 is Page.OfSite -> SitePage(page.site, model)
@@ -85,6 +100,14 @@ fun Panel(
         }
     }
 }
+
+private fun keyOf(page: Page?): String =
+    when (page) {
+        null -> "list"
+        is Page.OfSite -> "site ${page.site.shelters.first().id}"
+        is Page.OfShelter -> "shelter ${page.shelter.id}"
+        Page.About -> "about"
+    }
 
 @Composable
 private fun SiteList(
@@ -99,12 +122,14 @@ private fun SiteList(
             Icon(painterResource(CoreR.drawable.ic_info), stringResource(CoreR.string.about))
         }
     }
+    // The results of a new search start at the top.
+    val scroll = rememberSaveable(query, saver = LazyListState.Saver) { LazyListState() }
     val rows = sites
     if (rows.isNullOrEmpty()) {
         NoSites(model, isLoading = rows == null, onAllowLocation)
         return
     }
-    LazyColumn(contentPadding = bottomPadding()) {
+    LazyColumn(state = scroll, contentPadding = bottomPadding()) {
         if (query.isBlank()) {
             item { Heading(stringResource(CoreR.string.nearby_title)) }
         }
@@ -245,17 +270,28 @@ private fun ShelterPage(
             Fact(context.stayFacts(shelter))
             Fact(context.facilityFacts(shelter))
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(onClick = { context.navigateTo(shelter) }) {
                 Icon(painterResource(CoreR.drawable.ic_navigate), null, Modifier.padding(end = 8.dp).size(18.dp))
                 Text(stringResource(CoreR.string.navigate))
             }
             webAddressOf(shelter.link)?.let { address ->
-                OutlinedButton(onClick = { context.view(address.toUri(), R.string.website_error) }) {
+                OutlinedButton(onClick = { context.open(Intent(Intent.ACTION_VIEW, address.toUri()), R.string.website_error) }) {
                     Text(stringResource(R.string.website))
                 }
             }
+            phoneNumberOf(shelter.link)?.let { number ->
+                OutlinedButton(onClick = { context.open(Intent(Intent.ACTION_DIAL, "tel:$number".toUri()), R.string.call_error) }) {
+                    Text(stringResource(R.string.call))
+                }
+            }
+            emailAddressOf(shelter.link)?.let { address ->
+                OutlinedButton(onClick = { context.open(Intent(Intent.ACTION_SENDTO, "mailto:$address".toUri()), R.string.email_error) }) {
+                    Text(stringResource(R.string.email))
+                }
+            }
         }
+        linkTextOf(shelter.link)?.let { SelectionContainer { Text(it) } }
         context.textOf(shelter)?.let { Text(it) }
     }
 }
@@ -332,15 +368,16 @@ private fun bottomPadding(): PaddingValues = WindowInsets.safeDrawing.only(Windo
 
 private fun Context.navigateTo(shelter: Shelter) {
     val place = "${shelter.position.latitude},${shelter.position.longitude}"
-    view("geo:$place?q=$place(${Uri.encode(nameOf(shelter))})".toUri(), R.string.navigate_error)
+    val uri = "geo:$place?q=$place(${Uri.encode(nameOf(shelter))})".toUri()
+    open(Intent(Intent.ACTION_VIEW, uri), R.string.navigate_error)
 }
 
-private fun Context.view(
-    uri: Uri,
+private fun Context.open(
+    intent: Intent,
     @StringRes error: Int,
 ) {
     try {
-        startActivity(Intent(Intent.ACTION_VIEW, uri))
+        startActivity(intent)
     } catch (_: ActivityNotFoundException) {
         Toast.makeText(this, error, Toast.LENGTH_LONG).show()
     }

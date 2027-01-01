@@ -6,6 +6,10 @@
     <string name="website">Website</string>
     <string name="about_map">Map: OpenFreeMap, © OpenMapTiles, © OpenStreetMap contributors</string>
     <string name="website_error">No app can open the website</string>
+    <string name="call">Call</string>
+    <string name="call_error">No app can call the number</string>
+    <string name="email">Write email</string>
+    <string name="email_error">No app can write an email</string>
     <string name="distance_meters" translatable="false">%1$d m</string>
     <string name="distance_kilometers" translatable="false">%1$s km</string>
 

@@ -29,3 +29,32 @@ internal fun webAddressOf(link: String?): String? {
     if (webAddress.matches(text)) return text
     return addressWithoutScheme.matchEntire(text)?.let { "https://${it.groupValues[1]}" }
 }
+
+private val emptyAddress = Regex("""(?:https?://)?""", RegexOption.IGNORE_CASE)
+
+/** For example an email address, or how to pay. Null if the link is a web address. */
+internal fun linkTextOf(link: String?): String? = link?.trim()?.takeIf { webAddressOf(it) == null && !emptyAddress.matches(it) }
+
+private const val NUMBER = """((?:\+45 ?)?\d{2}(?: ?\d{2}){3})(?!\d)"""
+private val onlyNumber = Regex("""$NUMBER\.?""")
+private val numberToCall = Regex("""\b(?:ring|ring til|telefon|tlf|tel|phone|call)\b[\s.:]*$NUMBER""", RegexOption.IGNORE_CASE)
+private val mobileNumber = Regex("""\bmobil\b[\s.:]*$NUMBER""", RegexOption.IGNORE_CASE)
+private val payment = Regex("""betal|pay""", RegexOption.IGNORE_CASE)
+
+/**
+ * The phone number in a text such as "Ring til 12 34 56 78", without spaces.
+ * Other numbers can be for a payment with MobilePay, also after the word "mobil".
+ */
+internal fun phoneNumberOf(link: String?): String? {
+    val text = linkTextOf(link) ?: return null
+    val match =
+        onlyNumber.matchEntire(text)
+            ?: numberToCall.find(text)
+            ?: mobileNumber.find(text)?.takeIf { payment !in text }
+    return match?.let { it.groupValues[1].replace(" ", "") }
+}
+
+private val emailAddress = Regex("""[\w.+-]+@[\w-]+(?:\.[\w-]+)+""")
+
+/** The email address in a text such as "Booking via mail: info@example.com". */
+internal fun emailAddressOf(link: String?): String? = linkTextOf(link)?.let(emailAddress::find)?.value

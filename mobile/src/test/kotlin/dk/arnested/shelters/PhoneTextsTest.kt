@@ -45,6 +45,46 @@ class PhoneTextsTest {
     }
 
     @Test
+    fun `shows a link that is not a web address as text`() {
+        assertEquals("info@example.com", linkTextOf(" info@example.com  "))
+        assertEquals("Gratis", linkTextOf("Gratis"))
+        assertNull(linkTextOf("www.example.com"))
+        assertNull(linkTextOf("http://"))
+        assertNull(linkTextOf("  "))
+        assertNull(linkTextOf(null))
+    }
+
+    @Test
+    fun `finds phone numbers but not numbers for payment`() {
+        assertEquals("12345678", phoneNumberOf("Ring til 12345678. "))
+        assertEquals("12345678", phoneNumberOf("Anne Hansen telefon 12 34 56 78"))
+        assertEquals("12345678", phoneNumberOf("Betaling via mobilepay til Anne tlf. 12345678"))
+        assertEquals("+4512345678", phoneNumberOf("+45 12 34 56 78"))
+        assertEquals("12345678", phoneNumberOf("12345678"))
+        assertNull(phoneNumberOf("Mobilepay 12345678, 40 kr for overnatning"))
+        assertNull(phoneNumberOf("MobilePay: #123456"))
+        assertNull(phoneNumberOf("12345678 (MobilePay)"))
+        assertNull(phoneNumberOf("Betal på mobil 12345678"))
+        assertNull(phoneNumberOf("Mobil 12345678 (MobilePay)"))
+        assertNull(phoneNumberOf("20270101 - 20270301 lukket"))
+        assertEquals("12345678", phoneNumberOf("Mobil: 12345678"))
+        assertEquals("23456789", phoneNumberOf("Betal på mobil 12345678, ring til 23456789"))
+        assertNull(phoneNumberOf("Telefon 123456789"))
+        assertNull(phoneNumberOf("https://example.com/12345678"))
+        assertNull(phoneNumberOf("info@example.com"))
+    }
+
+    @Test
+    fun `finds email addresses`() {
+        assertEquals("info@example.com", emailAddressOf(" info@example.com "))
+        assertEquals("a.b-c@mail.example.com", emailAddressOf("Booking via mail : a.b-c@mail.example.com eller via hjemmeside"))
+        assertEquals("info@example.com", emailAddressOf("Skriv til info@example.com."))
+        assertNull(emailAddressOf("Der skal bookes på mail senest en uge før"))
+        assertNull(emailAddressOf("https://example.com/@place.html"))
+        assertNull(emailAddressOf(null))
+    }
+
+    @Test
     fun `the texts in Android Auto are about the phone`() {
         for (text in listOf(
             CarR.string.nearby_turned_off,

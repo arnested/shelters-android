@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
@@ -210,6 +211,56 @@ class PhoneScreenTest {
 
         compose.onNodeWithText("Hjemmeside").performClick()
         assertEquals(shelter.link!!.trim(), shadowOf(compose.activity).nextStartedActivity.dataString)
+    }
+
+    @Test
+    fun `writes to an email address and calls a phone number`() {
+        val model = start()
+        val shelters =
+            model.state.index.value!!
+                .sites
+                .flatMap { it.shelters }
+        val withEmail = shelters.first { it.link?.contains(Regex("^[^ /]+@[^ /]+$")) == true }
+        compose.runOnUiThread { model.open(withEmail) }
+        compose.onNodeWithText(withEmail.link!!.trim()).assertExists()
+        compose.onNodeWithText("Hjemmeside").assertDoesNotExist()
+        compose.onNodeWithText("Ring op").assertDoesNotExist()
+        compose.onNodeWithText("Skriv mail").performClick()
+        val email = assertNotNull(shadowOf(compose.activity).nextStartedActivity)
+        assertEquals(Intent.ACTION_SENDTO, email.action)
+        assertEquals("mailto:${withEmail.link!!.trim()}", email.dataString)
+
+        val withPhone = shelters.first { phoneNumberOf(it.link) != null }
+        compose.runOnUiThread { model.open(withPhone) }
+        compose.onNodeWithText("Ring op").performClick()
+
+        val call = assertNotNull(shadowOf(compose.activity).nextStartedActivity)
+        assertEquals(Intent.ACTION_DIAL, call.action)
+        assertEquals("tel:${phoneNumberOf(withPhone.link)}", call.dataString)
+    }
+
+    @Test
+    fun `the list keeps its place while a shelter is open`() {
+        val model = start()
+        val sites = model.sites.value!!.map { it.site }
+        val list = compose.onAllNodes(hasScrollToIndexAction()).onFirst()
+        list.performScrollToIndex(31)
+        val name = compose.activity.nameOf(sites[30])
+        compose.onAllNodesWithText(name).onFirst().assertIsDisplayed()
+
+        compose.runOnUiThread { model.open(sites[30]) }
+        compose.onNodeWithText("Navigér").assertExists()
+        goBack()
+        compose.onAllNodesWithText(name).onFirst().assertIsDisplayed()
+
+        search("skov")
+        val first =
+            compose.activity.nameOf(
+                model.sites.value!!
+                    .first()
+                    .site,
+            )
+        compose.onAllNodesWithText(first).onFirst().assertIsDisplayed()
     }
 
     @Test
