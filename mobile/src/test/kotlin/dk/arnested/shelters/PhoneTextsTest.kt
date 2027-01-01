@@ -55,4 +55,15 @@ class PhoneTextsTest {
             assertTrue("telefon" in context.getString(text).lowercase(), context.getString(text))
         }
     }
+
+    @Test
+    fun `the permission message fits in two lines in Android Auto`() {
+        assertTrue(context.getString(CarR.string.permission_message).length <= 90)
+    }
+
+    @Test
+    @Config(qualifiers = "en")
+    fun `the permission message in English fits in two lines in Android Auto`() {
+        assertTrue(context.getString(CarR.string.permission_message).length <= 90)
+    }
 }

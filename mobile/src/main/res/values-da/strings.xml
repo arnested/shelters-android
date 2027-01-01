@@ -9,7 +9,8 @@
 
     <!-- In Android Auto, these texts replace the texts for cars with built-in Android. -->
     <string name="nearby_turned_off">Slå placering til på telefonen</string>
-    <string name="permission_message">Appen skal kende din placering for at finde de nærmeste sheltere. Tillad det på telefonen, når det er sikkert. Du kan også søge efter en shelter uden.</string>
+    <!-- Android Auto shows only two lines, which is about 90 characters. -->
+    <string name="permission_message">Tillad placering på telefonen, når det er sikkert, for at se de nærmeste sheltere.</string>
     <string name="permission_denied">Tillad placering for appen i telefonens indstillinger</string>
     <string name="navigate_error">Telefonen har ingen app, der kan navigere til shelteren</string>
 </resources>
