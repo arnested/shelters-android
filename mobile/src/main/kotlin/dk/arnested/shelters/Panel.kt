@@ -237,7 +237,7 @@ private fun SitePage(
     model: PhoneModel,
 ) {
     val context = LocalContext.current
-    PageTitle(context.nameOf(site), model::goBack)
+    SelectionContainer { PageTitle(context.nameOf(site), model::goBack) }
     LazyColumn(contentPadding = bottomPadding()) {
         items(site.shelters) { shelter ->
             PlaceRow(
@@ -257,48 +257,55 @@ private fun ShelterPage(
     model: PhoneModel,
 ) {
     val context = LocalContext.current
-    PageTitle(context.nameOf(shelter), model::goBack)
+    // One container, so that only one text is selected at a time.
     SelectionContainer {
-        Column(
-            Modifier
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp)
-                .padding(bottomPadding()),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Detail(placeText(position?.distanceTo(shelter.position), shelter.municipality))
-                Detail(shelter.address.orEmpty())
-                Fact(context.stayFacts(shelter))
-                Fact(context.facilityFacts(shelter))
-            }
-            DisableSelection {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = { context.navigateTo(shelter) }) {
-                        Icon(painterResource(CoreR.drawable.ic_navigate), null, Modifier.padding(end = 8.dp).size(18.dp))
-                        Text(stringResource(CoreR.string.navigate))
-                    }
-                    webAddressOf(shelter.link)?.let { address ->
-                        OutlinedButton(onClick = { context.open(Intent(Intent.ACTION_VIEW, address.toUri()), R.string.website_error) }) {
-                            Text(stringResource(R.string.website))
+        Column {
+            PageTitle(context.nameOf(shelter), model::goBack)
+            Column(
+                Modifier
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp)
+                    .padding(bottomPadding()),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Detail(placeText(position?.distanceTo(shelter.position), shelter.municipality))
+                    Detail(shelter.address.orEmpty())
+                    Fact(context.stayFacts(shelter))
+                    Fact(context.facilityFacts(shelter))
+                }
+                DisableSelection {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = { context.navigateTo(shelter) }) {
+                            Icon(painterResource(CoreR.drawable.ic_navigate), null, Modifier.padding(end = 8.dp).size(18.dp))
+                            Text(stringResource(CoreR.string.navigate))
                         }
-                    }
-                    phoneNumberOf(shelter.link)?.let { number ->
-                        OutlinedButton(onClick = { context.open(Intent(Intent.ACTION_DIAL, "tel:$number".toUri()), R.string.call_error) }) {
-                            Text(stringResource(R.string.call))
+                        webAddressOf(shelter.link)?.let { address ->
+                            OutlinedButton(
+                                onClick = { context.open(Intent(Intent.ACTION_VIEW, address.toUri()), R.string.website_error) },
+                            ) {
+                                Text(stringResource(R.string.website))
+                            }
                         }
-                    }
-                    emailAddressOf(shelter.link)?.let { address ->
-                        OutlinedButton(
-                            onClick = { context.open(Intent(Intent.ACTION_SENDTO, "mailto:$address".toUri()), R.string.email_error) },
-                        ) {
-                            Text(stringResource(R.string.email))
+                        phoneNumberOf(shelter.link)?.let { number ->
+                            OutlinedButton(
+                                onClick = { context.open(Intent(Intent.ACTION_DIAL, "tel:$number".toUri()), R.string.call_error) },
+                            ) {
+                                Text(stringResource(R.string.call))
+                            }
+                        }
+                        emailAddressOf(shelter.link)?.let { address ->
+                            OutlinedButton(
+                                onClick = { context.open(Intent(Intent.ACTION_SENDTO, "mailto:$address".toUri()), R.string.email_error) },
+                            ) {
+                                Text(stringResource(R.string.email))
+                            }
                         }
                     }
                 }
+                linkTextOf(shelter.link)?.let { Text(it) }
+                context.textOf(shelter)?.let { Text(it) }
             }
-            linkTextOf(shelter.link)?.let { Text(it) }
-            context.textOf(shelter)?.let { Text(it) }
         }
     }
 }

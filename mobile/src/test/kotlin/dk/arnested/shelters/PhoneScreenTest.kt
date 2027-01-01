@@ -249,38 +249,37 @@ class PhoneScreenTest {
     }
 
     /** With a mouse, because the magnifier for a finger cannot run here. */
+    private fun copyFirstWord(text: String): String? {
+        // A letter is about one pixel wide here.
+        compose.onNodeWithText(text).performMouseInput { doubleClick(topLeft + Offset(2f, 10f)) }
+        compose.onRoot().performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.C) } }
+        compose.waitForIdle()
+        val clipboard = compose.activity.getSystemService(ClipboardManager::class.java)
+        return clipboard.primaryClip
+            ?.getItemAt(0)
+            ?.text
+            ?.toString()
+    }
+
     @Test
-    fun `the user can copy the description`() {
+    fun `the user can copy the name and the description`() {
         val model = start()
         val firstWord = Regex("""^\p{L}{5,}(?= )""")
-        val (shelter, word) =
+
+        fun wordOf(text: String?) = text?.let(firstWord::find)?.value
+        val shelter =
             model.state.index.value!!
                 .sites
                 .flatMap { it.shelters }
-                .firstNotNullOf { shelter ->
-                    compose.activity
-                        .textOf(shelter)
-                        ?.let(firstWord::find)
-                        ?.let { shelter to it.value }
-                }
+                .first { wordOf(compose.activity.nameOf(it)) != null && wordOf(compose.activity.textOf(it)) != null }
+        val name = compose.activity.nameOf(shelter)
+        val description = compose.activity.textOf(shelter)!!
         compose.runOnUiThread { model.open(shelter) }
         compose.onNodeWithText("Navigér").performTouchInput { swipeUp(startY = top, endY = top - 600f) }
         compose.waitForIdle()
 
-        compose
-            .onNodeWithText(compose.activity.textOf(shelter)!!)
-            .performMouseInput { doubleClick(topLeft + Offset(20f, 10f)) }
-        compose.onRoot().performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.C) } }
-        compose.waitForIdle()
-
-        val clipboard = compose.activity.getSystemService(ClipboardManager::class.java)
-        assertEquals(
-            word,
-            clipboard.primaryClip
-                ?.getItemAt(0)
-                ?.text
-                ?.toString(),
-        )
+        assertEquals(wordOf(name), copyFirstWord(name))
+        assertEquals(wordOf(description), copyFirstWord(description))
     }
 
     @Test
