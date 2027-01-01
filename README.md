@@ -61,7 +61,7 @@ The car hides the buttons on the map after about ten seconds. To see them again,
 tap the map.
 
 A real car installs this type of app only from Google Play. The app is not on
-Google Play yet.
+Google Play yet, but you can [test it in your own car](#test-in-a-real-car).
 
 ## Release
 
@@ -71,6 +71,62 @@ tests, and adds the app to a release on GitHub.
 The app in the release has a temporary test signature. Google Play does not
 accept it. Before you install a new release in an emulator, uninstall the old
 one.
+
+## Test in a real car
+
+You need a car with Google Play and a developer account in the
+[Play Console][play-console]. An internal test has no review of the quality rules
+for cars.
+
+### Make the upload key
+
+Google Play accepts only packages that you sign with your own upload key. Do
+these steps one time:
+
+1. Make the key. The command asks you for a password.
+
+   ```bash
+   keytool -genkeypair -keystore ~/shelters-upload.jks -alias upload \
+     -keyalg RSA -keysize 4096 -validity 10000
+   ```
+
+2. Add these lines to `~/.gradle/gradle.properties`, and use the full path:
+
+   ```properties
+   uploadKeyFile=/home/you/shelters-upload.jks
+   uploadKeyPassword=your password
+   ```
+
+3. Make sure that only you can read the file:
+
+   ```bash
+   chmod 600 ~/.gradle/gradle.properties
+   ```
+
+4. Keep a copy of the key and the password in a safe place. Never add them to
+   this repository.
+
+### Build the package
+
+```bash
+./gradlew :automotive:bundleRelease -PversionName=1.0.0 -PversionCode=1
+```
+
+The package is `automotive/build/outputs/bundle/release/automotive-release.aab`.
+Use a higher `versionCode` for each upload.
+
+### Upload the package
+
+1. In the Play Console, create an app with the package name
+   `dk.arnested.shelters`.
+2. Go to "Test and release", "Advanced settings", "Form factors". Add Android
+   Automotive OS, and select the dedicated release track for it.
+3. Go to "Test and release", "Testing", "Internal testing". Add the Google
+   account that you use in the car to the list of testers.
+4. Create a release for Android Automotive OS, and upload the package.
+5. Open the link for testers with the same Google account, and accept the test.
+   The link can take some hours to work the first time.
+6. Install the app from Google Play in the car.
 
 ## Maintenance
 
@@ -92,5 +148,6 @@ The data is from GeoFA, [@geodanmark][terms], and has the license
 
 [arnested/shelters]: https://github.com/arnested/shelters
 [target-sdk]: https://developer.android.com/google/play/requirements/target-sdk
+[play-console]: https://play.google.com/console
 [terms]: https://www.geodanmark.dk/home/vejledninger/vilkaar-for-data-anvendelse/
 [cc-by]: https://creativecommons.org/licenses/by/4.0/

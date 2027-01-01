@@ -2,6 +2,9 @@ plugins {
     alias(libs.plugins.android.application)
 }
 
+// README describes how to make the key. It must never be in this repository.
+val uploadKeyFile = providers.gradleProperty("uploadKeyFile").orNull
+
 android {
     namespace = "dk.arnested.shelters"
     compileSdk = 37
@@ -15,10 +18,21 @@ android {
         versionName = providers.gradleProperty("versionName").getOrElse("dev")
     }
 
+    signingConfigs {
+        if (uploadKeyFile != null) {
+            create("upload") {
+                storeFile = file(uploadKeyFile)
+                storePassword = providers.gradleProperty("uploadKeyPassword").get()
+                keyAlias = "upload"
+                keyPassword = storePassword
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // A key that every developer has. Google Play does not accept it.
-            signingConfig = signingConfigs.getByName("debug")
+            // Without the upload key, the build uses a temporary test key. Google Play does not accept it.
+            signingConfig = signingConfigs.findByName("upload") ?: signingConfigs.getByName("debug")
         }
     }
 
