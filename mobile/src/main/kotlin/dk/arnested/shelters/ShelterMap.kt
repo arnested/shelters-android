@@ -73,12 +73,11 @@ import org.maplibre.geojson.FeatureCollection
 import org.maplibre.geojson.Point
 import kotlin.coroutines.resume
 
-// OpenFreeMap is free and needs no key. To use another map service, change these two addresses.
-private const val LIGHT_MAP = "https://tiles.openfreemap.org/styles/liberty"
-private const val DARK_MAP = "https://tiles.openfreemap.org/styles/dark"
+// OpenFreeMap is free and needs no key. To use another map service, change this address.
+private const val MAP = "https://tiles.openfreemap.org/styles/liberty"
 
 private const val LIGHT_BACKGROUND = "#F0ECE4"
-private const val DARK_BACKGROUND = "#0C0C0C"
+private const val DARK_BACKGROUND = "#35312D"
 
 /** The app shows the shelters on this map until the real map is ready. It needs no network connection. */
 private fun emptyMap(background: String) =
@@ -120,7 +119,6 @@ fun ShelterMap(
     val density = LocalDensity.current
     val language = LocalConfiguration.current.locales[0].language
     val isDark = isSystemInDarkTheme()
-    val address = if (isDark) DARK_MAP else LIGHT_MAP
     val background = if (isDark) DARK_BACKGROUND else LIGHT_BACKGROUND
     val index by model.state.index.collectAsStateWithLifecycle()
     val position by model.state.position.collectAsStateWithLifecycle()
@@ -153,7 +151,10 @@ fun ShelterMap(
             style = ready.load(emptyMap(background)).apply { addSheltersLayers(context, hasLetters = false) }
         }
         if (isComplete) return@LaunchedEffect
-        val json = withContext(Dispatchers.IO) { MapStyleStore(context.cacheDir).load(address) } ?: return@LaunchedEffect
+        val json =
+            withContext(Dispatchers.IO) {
+                MapStyleStore(context.cacheDir).load(MAP)?.let { if (isDark) withDarkColors(it) else it }
+            } ?: return@LaunchedEffect
         isComplete = true
         style =
             ready.load(json).apply {
