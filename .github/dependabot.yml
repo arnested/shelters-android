@@ -9,6 +9,13 @@ updates:
       time: '04:00'
       timezone: Europe/Copenhagen
     open-pull-requests-limit: 10
+    # Dependabot waits three days before it uses a new version. Google's repository
+    # does not give the release dates, so Dependabot ignores all versions there.
+    cooldown:
+      default-days: 3
+      exclude:
+        - androidx.*
+        - com.android.*
     groups:
       # These versions depend on each other.
       kotlin:
