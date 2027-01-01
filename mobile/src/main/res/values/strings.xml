@@ -4,7 +4,13 @@
     <string name="clear">Clear the search</string>
     <string name="my_location">Show my location</string>
     <string name="website">Website</string>
-    <string name="about_map">Map: OpenFreeMap, © OpenMapTiles, © OpenStreetMap contributors</string>
+    <!-- The licenses require the credit and the links. -->
+    <string name="about_app_text"><![CDATA[License of the source code: <a href="https://github.com/arnested/shelters-android/blob/main/LICENSE.md">MIT</a><br>Source code: <a href="https://github.com/arnested/shelters-android">GitHub</a>]]></string>
+    <string name="about_data_text"><![CDATA[Source: GeoFA, <a href="https://www.geodanmark.dk/home/vejledninger/vilkaar-for-data-anvendelse/">@geodanmark</a><br>License: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a><br>The app shows only some of the fields and corrected some of the names.]]></string>
+    <string name="about_map">The map</string>
+    <string name="about_map_text"><![CDATA[Map data: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, license: <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a><br>Map design: © <a href="https://openmaptiles.org/">OpenMapTiles</a>, license: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The app adapted the colors for dark mode.<br>The map comes from <a href="https://openfreemap.org/">OpenFreeMap</a>]]></string>
+    <string name="about_libraries">Libraries</string>
+    <string name="about_libraries_text">The app uses AndroidX, Kotlin, MapLibre and other libraries. They have their own licenses.</string>
     <string name="website_error">No app can open the website</string>
     <string name="call">Call</string>
     <string name="call_error">No app can call the number</string>

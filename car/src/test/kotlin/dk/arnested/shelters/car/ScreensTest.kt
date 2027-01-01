@@ -592,14 +592,23 @@ class ScreensTest {
     }
 
     @Test
-    fun `credits the source`() {
-        val rows =
-            assertIs<PaneTemplate>(AboutScreen(carContext, loadedState()).onGetTemplate())
-                .pane.rows
-                .map { it.title.toString() }
+    fun `shows which license belongs to the app and to the data`() {
+        val rows = assertIs<PaneTemplate>(AboutScreen(carContext, loadedState()).onGetTemplate()).pane.rows
+        val texts = rows.associate { row -> row.title.toString() to row.texts.map { it.toString() } }
 
-        assertEquals(listOf("Data fra GeoFA, @geodanmark", "Licens: CC BY 4.0"), rows.take(2))
-        assertTrue(rows[2].startsWith("Seneste ændring: 20"))
+        assertEquals("Licens for kildekoden: MIT", texts["Appen"]?.last())
+        assertEquals(
+            listOf("Kilde: GeoFA, @geodanmark", "Licens: CC BY 4.0. Appen har tilpasset data."),
+            texts["Shelterdata"],
+        )
+        assertTrue(rows[2].title.toString().startsWith("Seneste ændring i data: 20"))
         assertTrue(rows.size <= 4)
+    }
+
+    @Test
+    fun `shows the licenses of the libraries`() {
+        val text = assertIs<LongMessageTemplate>(LicensesScreen(carContext).onGetTemplate()).message.toString()
+
+        assertTrue(text.startsWith("Apache License 2.0"))
     }
 }

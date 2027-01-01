@@ -209,13 +209,23 @@ wrapper and GitHub Actions. It does not update these versions:
   [minimum version][target-sdk] that changes every year.
 * The JDK version in `.github/workflows`.
 
+The app contains the licenses of its libraries, because those licenses require it.
+The texts are in the `licenses` folders of `core` and `mobile`. If a new library is
+not in these files, `./gradlew lint` fails. If Dependabot updates MapLibre, compare
+`2-map.txt` with [the license list of MapLibre][maplibre-licenses].
+
 ## License
 
 The code has the [MIT License](LICENSE.md).
 
-The data is from GeoFA, [@geodanmark][terms], and has the license
-[CC BY 4.0][cc-by]. The map is from OpenFreeMap, © OpenMapTiles and © OpenStreetMap
-contributors.
+The data about the shelters is from GeoFA, [@geodanmark][terms], and has the
+license [CC BY 4.0][cc-by]. The app shows only some of the fields and corrects
+some of the names.
+
+The map in the phone app comes from [OpenFreeMap]. The map data is
+© [OpenStreetMap contributors][osm] and has the license [ODbL][odbl]. The map
+design is © [OpenMapTiles][omt] and has the license [CC BY 4.0][cc-by]. The app
+changes the colors for dark mode.
 
 [OpenFreeMap]: https://openfreemap.org
 [dhu]: https://developer.android.com/training/cars/testing/dhu
@@ -223,4 +233,8 @@ contributors.
 [target-sdk]: https://developer.android.com/google/play/requirements/target-sdk
 [play-console]: https://play.google.com/console
 [terms]: https://www.geodanmark.dk/home/vejledninger/vilkaar-for-data-anvendelse/
+[maplibre-licenses]: https://github.com/maplibre/maplibre-native/blob/main/LICENSES.core.md
 [cc-by]: https://creativecommons.org/licenses/by/4.0/
+[osm]: https://www.openstreetmap.org/copyright
+[odbl]: https://opendatacommons.org/licenses/odbl/1-0/
+[omt]: https://openmaptiles.org/

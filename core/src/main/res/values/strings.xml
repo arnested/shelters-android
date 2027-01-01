@@ -43,8 +43,12 @@
     <string name="more">More</string>
 
     <string name="about">About</string>
-    <string name="about_source">Data from GeoFA, @geodanmark</string>
-    <string name="about_license">License: CC BY 4.0</string>
-    <string name="about_changed">Newest change: %1$s</string>
-    <string name="about_version">App version: %1$s</string>
+    <string name="about_app">The app</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_app_license">License of the source code: MIT</string>
+    <string name="about_data">Shelter data</string>
+    <string name="about_source">Source: GeoFA, @geodanmark</string>
+    <string name="about_data_license">License: CC BY 4.0. The app adapted the data.</string>
+    <string name="about_changed">Newest change in the data: %1$s</string>
+    <string name="licenses">Licenses</string>
 </resources>

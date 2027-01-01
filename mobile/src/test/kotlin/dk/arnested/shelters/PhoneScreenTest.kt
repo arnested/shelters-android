@@ -36,6 +36,7 @@ import androidx.core.view.WindowInsetsCompat
 import dk.arnested.shelters.core.AppState
 import dk.arnested.shelters.core.LocationSource
 import dk.arnested.shelters.core.ShelterRepository
+import dk.arnested.shelters.core.licenses
 import dk.arnested.shelters.core.nameOf
 import dk.arnested.shelters.core.textOf
 import dk.arnested.shelters.data.Position
@@ -324,14 +325,30 @@ class PhoneScreenTest {
     }
 
     @Test
-    fun `credits the sources`() {
+    fun `shows which license belongs to the app, the data and the map`() {
         start()
 
         compose.onNodeWithContentDescription("Om").performClick()
 
-        compose.onNodeWithText("Data fra GeoFA, @geodanmark").assertExists()
-        compose.onNodeWithText("Licens: CC BY 4.0").assertExists()
-        compose.onNodeWithText("OpenStreetMap", substring = true).assertExists()
+        compose.onNodeWithText("Appen").assertExists()
+        compose.onNodeWithText("Licens for kildekoden: MIT", substring = true).assertExists()
+        compose.onNodeWithText("Shelterdata").assertExists()
+        compose.onNodeWithText("Kilde: GeoFA, @geodanmark\nLicens: CC BY 4.0", substring = true).assertExists()
+        compose.onNodeWithText("Kortet").assertExists()
+        compose.onNodeWithText("OpenStreetMaps bidragydere, licens: ODbL", substring = true).assertExists()
+    }
+
+    @Test
+    fun `shows the licenses of the libraries and goes back`() {
+        val model = start()
+        compose.onNodeWithContentDescription("Om").performClick()
+
+        compose.runOnUiThread { model.openLicenses() }
+
+        compose.onNodeWithText("Apache License 2.0").assertExists()
+        assertTrue(compose.activity.licenses().any { it.title == "Maplibre Native" })
+        compose.onNodeWithContentDescription("Tilbage").performClick()
+        compose.onNodeWithText("Shelterdata").assertExists()
     }
 
     @Test

@@ -4,7 +4,13 @@
     <string name="clear">Ryd søgningen</string>
     <string name="my_location">Vis min placering</string>
     <string name="website">Hjemmeside</string>
-    <string name="about_map">Kort: OpenFreeMap, © OpenMapTiles, © OpenStreetMaps bidragydere</string>
+    <!-- The licenses require the credit and the links. -->
+    <string name="about_app_text"><![CDATA[Licens for kildekoden: <a href="https://github.com/arnested/shelters-android/blob/main/LICENSE.md">MIT</a><br>Kildekode: <a href="https://github.com/arnested/shelters-android">GitHub</a>]]></string>
+    <string name="about_data_text"><![CDATA[Kilde: GeoFA, <a href="https://www.geodanmark.dk/home/vejledninger/vilkaar-for-data-anvendelse/">@geodanmark</a><br>Licens: <a href="https://creativecommons.org/licenses/by/4.0/deed.da">CC BY 4.0</a><br>Appen viser kun en del af felterne og har rettet nogle af navnene.]]></string>
+    <string name="about_map">Kortet</string>
+    <string name="about_map_text"><![CDATA[Kortdata: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMaps bidragydere</a>, licens: <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a><br>Kortdesign: © <a href="https://openmaptiles.org/">OpenMapTiles</a>, licens: <a href="https://creativecommons.org/licenses/by/4.0/deed.da">CC BY 4.0</a>. Appen har tilpasset farverne til mørk visning.<br>Kortet leveres af <a href="https://openfreemap.org/">OpenFreeMap</a>]]></string>
+    <string name="about_libraries">Programdele</string>
+    <string name="about_libraries_text">Appen bruger blandt andet AndroidX, Kotlin og MapLibre. De har deres egne licenser.</string>
     <string name="website_error">Ingen app kan åbne hjemmesiden</string>
     <string name="call">Ring op</string>
     <string name="call_error">Ingen app kan ringe op</string>

@@ -56,13 +56,19 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dk.arnested.shelters.core.SEPARATOR
 import dk.arnested.shelters.core.facilityFacts
+import dk.arnested.shelters.core.licenses
 import dk.arnested.shelters.core.nameOf
 import dk.arnested.shelters.core.stayFacts
 import dk.arnested.shelters.core.textOf
@@ -97,6 +103,7 @@ fun Panel(
                 is Page.OfSite -> SitePage(page.site, model)
                 is Page.OfShelter -> ShelterPage(page.shelter, position, model)
                 Page.About -> AboutPage(model)
+                Page.Licenses -> LicensesPage(model)
             }
         }
     }
@@ -108,6 +115,7 @@ private fun keyOf(page: Page?): String =
         is Page.OfSite -> "site ${page.site.shelters.first().id}"
         is Page.OfShelter -> "shelter ${page.shelter.id}"
         Page.About -> "about"
+        Page.Licenses -> "licenses"
     }
 
 @Composable
@@ -310,19 +318,63 @@ private fun ShelterPage(
     }
 }
 
-/** The source and license of the data and the map. GeoFA and OpenStreetMap require the credit. */
+/** The license of the app, the data and the map, each in its own section. The licenses require the credit. */
 @Composable
 private fun AboutPage(model: PhoneModel) {
     val context = LocalContext.current
     val index by model.state.index.collectAsStateWithLifecycle()
     val version = context.packageManager.getPackageInfo(context.packageName, 0).versionName
     PageTitle(stringResource(CoreR.string.about), model::goBack)
-    Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(stringResource(CoreR.string.about_source))
-        Text(stringResource(CoreR.string.about_license))
-        index?.changedOn?.let { Text(stringResource(CoreR.string.about_changed, it)) }
-        Text(stringResource(R.string.about_map))
-        version?.let { Text(stringResource(CoreR.string.about_version, it)) }
+    Column(
+        Modifier
+            .verticalScroll(rememberScrollState())
+            .padding(bottomPadding()),
+    ) {
+        AboutSection(
+            stringResource(CoreR.string.about_app),
+            version?.let { stringResource(CoreR.string.about_version, it) },
+            stringResource(R.string.about_app_text),
+        )
+        AboutSection(
+            stringResource(CoreR.string.about_data),
+            index?.changedOn?.let { stringResource(CoreR.string.about_changed, it) },
+            stringResource(R.string.about_data_text),
+        )
+        AboutSection(stringResource(R.string.about_map), null, stringResource(R.string.about_map_text))
+        AboutSection(stringResource(R.string.about_libraries), null, stringResource(R.string.about_libraries_text))
+        OutlinedButton(onClick = model::openLicenses, Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+            Text(stringResource(CoreR.string.licenses))
+        }
+    }
+}
+
+/** The licenses require that the app contains their full text. */
+@Composable
+private fun LicensesPage(model: PhoneModel) {
+    val context = LocalContext.current
+    val licenses = remember { context.licenses() }
+    PageTitle(stringResource(CoreR.string.licenses), model::goBack)
+    LazyColumn(contentPadding = bottomPadding()) {
+        for (license in licenses) {
+            item { Heading(license.title) }
+            items(license.paragraphs) {
+                Text(it, Modifier.padding(horizontal = 16.dp, vertical = 4.dp), style = MaterialTheme.typography.bodySmall)
+            }
+        }
+    }
+}
+
+@Composable
+private fun AboutSection(
+    title: String,
+    fact: String?,
+    html: String,
+) {
+    val link = TextLinkStyles(SpanStyle(MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline))
+    Heading(title)
+    Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+        Text(AnnotatedString.fromHtml(html, link))
+        fact?.let { Text(it) }
     }
 }
 

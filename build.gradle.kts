@@ -14,6 +14,42 @@ plugins {
 // README describes how to make the key. It must never be in this repository.
 val uploadKeyFile = providers.gradleProperty("uploadKeyFile").orNull
 
+/** Stops if the app has a library that is not in the license files. The name in the files can be the start of the group. */
+abstract class CheckLicenses : DefaultTask() {
+    @get:Input
+    abstract val groups: SetProperty<String>
+
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val files: ConfigurableFileCollection
+
+    @TaskAction
+    fun check() {
+        val known =
+            files
+                .flatMap { Regex("""\(([a-z0-9., ]+)\)""").findAll(it.readText()) }
+                .flatMap { it.groupValues[1].split(", ") }
+        val missing = groups.get().filter { group -> known.none { group == it || group.startsWith("$it.") } }
+        if (missing.isNotEmpty()) {
+            throw GradleException("Add the licenses of these libraries to src/main/assets/licenses: $missing")
+        }
+    }
+}
+
+fun groupsOf(app: ResolvedComponentResult): Set<String> {
+    val found = mutableSetOf(app)
+    val next = ArrayDeque(found)
+    while (next.isNotEmpty()) {
+        next
+            .removeFirst()
+            .dependencies
+            .filterIsInstance<ResolvedDependencyResult>()
+            .map { it.selected }
+            .filterTo(next, found::add)
+    }
+    return found.mapNotNull { (it.id as? ModuleComponentIdentifier)?.group }.toSet()
+}
+
 /** The same for all Android modules. */
 fun CommonExtension.configureAndroid() {
     compileSdk {
@@ -78,6 +114,17 @@ subprojects {
                 disable += "OldTargetApi"
             }
         }
+
+        val checkLicenses =
+            tasks.register<CheckLicenses>("checkLicenses") {
+                groups =
+                    configurations
+                        .named("releaseRuntimeClasspath")
+                        .flatMap { it.incoming.resolutionResult.rootComponent }
+                        .map(::groupsOf)
+                files.from(listOf(project, project(":core")).map { it.fileTree("src/main/assets/licenses") })
+            }
+        tasks.matching { it.name == "lint" }.configureEach { dependsOn(checkLicenses) }
     }
 }
 
