@@ -1,5 +1,6 @@
 package dk.arnested.shelters.car
 
+import androidx.activity.OnBackPressedCallback
 import androidx.car.app.CarContext
 import androidx.car.app.Screen
 import androidx.car.app.constraints.ConstraintManager
@@ -8,6 +9,7 @@ import androidx.car.app.model.ItemList
 import androidx.car.app.model.SearchTemplate
 import androidx.car.app.model.Template
 import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -18,8 +20,15 @@ class SearchScreen(
     private val state: AppState,
 ) : Screen(carContext) {
     private var query = ""
+    private var leaving = false
+
+    private val back =
+        object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() = leave(::finish)
+        }
 
     init {
+        carContext.onBackPressedDispatcher.addCallback(this, back)
         lifecycleScope.launch {
             if (state.index.value == null) {
                 state.index.filterNotNull().first()
@@ -44,11 +53,30 @@ class SearchScreen(
             SearchTemplate
                 .Builder(callback)
                 .setHeaderAction(Action.BACK)
-                .setShowKeyboardByDefault(query.isEmpty())
+                .setShowKeyboardByDefault(query.isEmpty() && !leaving)
                 .setInitialSearchText(query)
                 .setSearchHint(carContext.getString(R.string.search_hint))
-        val index = state.index.value ?: return builder.setLoading(true).build()
+        val index = state.index.value
+        if (index == null || leaving) return builder.setLoading(true).build()
         return builder.setItemList(results(index)).build()
+    }
+
+    /**
+     * Closes the keyboard, and then shows another screen.
+     *
+     * The car removes the search field before it closes the keyboard, and then it cannot
+     * close it. The keyboard stays open on the next screen. But the car also closes the
+     * keyboard when the search screen loads, and then the search field is still there.
+     */
+    private fun leave(showScreen: () -> Unit) {
+        if (leaving) return
+        leaving = true
+        invalidate()
+        lifecycleScope.launch {
+            delay(KEYBOARD_CLOSES_MILLIS)
+            leaving = false
+            showScreen()
+        }
     }
 
     private fun results(index: ShelterIndex): ItemList {
@@ -61,7 +89,7 @@ class SearchScreen(
                 for (nearby in index.search.search(query, state.position.value, limit)) {
                     addItem(
                         carContext.siteRow(nearby) {
-                            screenManager.push(siteOrShelterScreen(carContext, state, nearby.site))
+                            leave { screenManager.push(siteOrShelterScreen(carContext, state, nearby.site)) }
                         },
                     )
                 }
@@ -70,5 +98,6 @@ class SearchScreen(
 
     private companion object {
         const val MOST_ROWS = 50
+        const val KEYBOARD_CLOSES_MILLIS = 300L
     }
 }

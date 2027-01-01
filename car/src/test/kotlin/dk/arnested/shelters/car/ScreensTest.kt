@@ -40,11 +40,13 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import java.time.Duration
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 /** The library throws an exception if a screen breaks the rules for its template. */
@@ -278,6 +280,40 @@ class ScreensTest {
         assertEquals(50, search("shelter").size)
     }
 
+    /** A loading screen makes the car close the keyboard. */
+    private fun waitForKeyboard() {
+        assertTrue(assertIs<SearchTemplate>(assertIs<SearchScreen>(screens.top).onGetTemplate()).isLoading)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
+    }
+
+    @Test
+    fun `closes the keyboard before it goes back`() {
+        val nearby = startApp()
+        screens.push(SearchScreen(carContext, loadedState()))
+        search("silkeborg")
+
+        carContext.onBackPressedDispatcher.onBackPressed()
+        waitForKeyboard()
+
+        assertSame(nearby, screens.top)
+    }
+
+    @Test
+    fun `shows the results again after a visit to a shelter`() {
+        startApp()
+        val search = SearchScreen(carContext, loadedState())
+        screens.push(search)
+        val before = search("silkeborg").map { it.title() }
+        search("silkeborg").first().click()
+        waitForKeyboard()
+        assertNotEquals<Screen>(search, screens.top)
+
+        // The search screen handles the back button only while it is on top.
+        carContext.onBackPressedDispatcher.onBackPressed()
+        assertSame<Screen>(search, screens.top)
+        assertEquals(before, search("silkeborg").map { it.title() })
+    }
+
     private fun search(text: String): List<Row> {
         val screen = assertIs<SearchScreen>(screens.top)
         val template = assertIs<SearchTemplate>(screen.onGetTemplate())
@@ -302,6 +338,7 @@ class ScreensTest {
                 .sites
                 .first { it.shelters.size in 2..6 && it.name != null }
         search(site.name!!).first { it.title() == site.name }.click()
+        waitForKeyboard()
 
         val list = assertIs<ListTemplate>(assertIs<SiteScreen>(screens.top).onGetTemplate())
         assertEquals(site.shelters.size, list.singleList!!.items.size)
