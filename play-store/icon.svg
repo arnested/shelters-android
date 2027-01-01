@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="15 18 78 78">
+  <!-- The same shapes as the icon of the app. Google Play rounds the corners. -->
+  <path fill="#2E5E3E" d="M15,18h78v78h-78z"/>
+  <path fill="#F4E3C1" d="M28,72v1h9v-1L54,46H72V73h8V38H50z"/>
+  <path fill="#8D5B34" d="M37,72v1h35V46H54z"/>
+  <path fill="#F4E3C1" d="M24,72h60v4h-60z"/>
+</svg>

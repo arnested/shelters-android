@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="500" viewBox="0 0 1024 500">
+  <!-- There is no text, so the picture works in all languages. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#16323A"/>
+      <stop offset="0.55" stop-color="#3F6F66"/>
+      <stop offset="0.8" stop-color="#E9B872"/>
+    </linearGradient>
+    <linearGradient id="beam">
+      <stop offset="0" stop-color="#FFE9B8" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#FFE9B8" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#FFC46B" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#FFC46B" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0,0h1024v500h-1024z"/>
+  <g fill="#F4E3C1">
+    <circle cx="812" cy="92" r="34"/>
+    <circle cx="90" cy="60" r="2.5"/>
+    <circle cx="190" cy="120" r="2"/>
+    <circle cx="300" cy="50" r="2.5"/>
+    <circle cx="402" cy="105" r="2"/>
+    <circle cx="515" cy="45" r="2.5"/>
+    <circle cx="618" cy="100" r="2"/>
+    <circle cx="700" cy="48" r="2"/>
+    <circle cx="925" cy="60" r="2.5"/>
+    <circle cx="968" cy="140" r="2"/>
+    <circle cx="50" cy="150" r="2"/>
+  </g>
+  <path fill="#2F5A52" d="M0,300C160,240 300,262 450,290S780,236 1024,286V500H0z"/>
+  <path fill="#1F4638" d="M20,202L37.325,259H2.675zM20,235L45.2,298H-5.2zM20,269.5L51.5,337H-11.5zM17,334h6V352h-6z"/>
+  <path fill="#1F4638" d="M75,167L96.3675,237.3H53.6325zM75,207.7L106.08,285.4H43.92zM75,250.25L113.85,333.5H36.15zM71.3,329.8h7.4V352h-7.4z"/>
+  <path fill="#1F4638" d="M135,212L151.17,265.2H118.83zM135,242.8L158.52,301.6H111.48zM135,275L164.4,338H105.6zM132.2,335.2h5.6V352h-5.6z"/>
+  <path fill="#1F4638" d="M190,182L209.635,246.6H170.365zM190,219.4L218.56,290.8H161.44zM190,258.5L225.7,335H154.3zM186.6,331.6h6.8V352h-6.8z"/>
+  <path fill="#1F4638" d="M250,222L265.015,271.4H234.985zM250,250.6L271.84,305.2H228.16zM250,280.5L277.3,339H222.7zM247.4,336.4h5.2V352h-5.2z"/>
+  <path fill="#1F4638" d="M300,202L317.325,259H282.675zM300,235L325.2,298H274.8zM300,269.5L331.5,337H268.5zM297,334h6V352h-6z"/>
+  <path fill="#1F4638" d="M735,212L751.17,265.2H718.83zM735,242.8L758.52,301.6H711.48zM735,275L764.4,338H705.6zM732.2,335.2h5.6V352h-5.6z"/>
+  <path fill="#1F4638" d="M790,177L810.212,243.5H769.788zM790,215.5L819.4,289H760.6zM790,255.75L826.75,334.5H753.25zM786.5,331h7V352h-7z"/>
+  <path fill="#1F4638" d="M850,207L866.747,262.1H833.253zM850,238.9L874.36,299.8H825.64zM850,272.25L880.45,337.5H819.55zM847.1,334.6h5.8V352h-5.8z"/>
+  <path fill="#1F4638" d="M905,162L926.945,234.2H883.055zM905,203.8L936.92,283.6H873.08zM905,247.5L944.9,333H865.1zM901.2,329.2h7.6V352h-7.6z"/>
+  <path fill="#1F4638" d="M960,202L977.325,259H942.675zM960,235L985.2,298H934.8zM960,269.5L991.5,337H928.5zM957,334h6V352h-6z"/>
+  <path fill="#1F4638" d="M1010,177L1030.21,243.5H989.788zM1010,215.5L1039.4,289H980.6zM1010,255.75L1046.75,334.5H973.25zM1006.5,331h7V352h-7z"/>
+  <path fill="#2E5E3E" d="M0,340C220,310 420,322 560,330S880,318 1024,336V500H0z"/>
+  <path fill="#183A2B" d="M60,192L83.1,268H36.9zM60,236L93.6,320H26.4zM60,282L102,372H18zM56,368h8V392h-8z"/>
+  <path fill="#183A2B" d="M165,211L184.058,273.7H145.942zM165,247.3L192.72,316.6H137.28zM165,285.25L199.65,359.5H130.35zM161.7,356.2h6.6V376h-6.6z"/>
+  <path fill="#183A2B" d="M930,183L953.678,260.9H906.322zM930,228.1L964.44,314.2H895.56zM930,275.25L973.05,367.5H886.95zM925.9,363.4h8.2V388h-8.2z"/>
+  <path fill="#183A2B" d="M840,212L858.48,272.8H821.52zM840,247.2L866.88,314.4H813.12zM840,284L873.6,356H806.4zM836.8,352.8h6.4V372h-6.4z"/>
+  <!-- The shelter from the icon -->
+  <g transform="translate(212 100) scale(4)">
+    <path fill="#8D5B34" d="M37,72v1h35V46H54z"/>
+    <path fill="#F4E3C1" d="M28,72v1h9v-1L54,46H72V73h8V38H50z"/>
+    <path fill="#F4E3C1" d="M24,72h60v4h-60z"/>
+  </g>
+  <!-- Campfire -->
+  <circle cx="640" cy="385" r="95" fill="url(#glow)"/>
+  <path fill="#F08A3C" d="M640,334C662,360 668,376 660,394C655,405 625,405 620,394C612,378 632,366 640,334z"/>
+  <path fill="#FFD58A" d="M640,362C651,376 653,385 649,394C646,400 634,400 631,394C627,384 637,378 640,362z"/>
+  <path stroke="#5B3820" stroke-width="9" stroke-linecap="round" d="M612,408L668,396M612,396L668,408"/>
+  <!-- Road and car -->
+  <path fill="#26332F" d="M0,436H1024V500H0z"/>
+  <path stroke="#F4E3C1" stroke-width="4" stroke-dasharray="34 26" d="M0,470H1024"/>
+  <g transform="translate(-132 0)">
+  <path fill="url(#beam)" d="M352,444L500,432V468L352,456z"/>
+    <!-- A small green car of no specific make. Do not add a logo or details of a real model. -->
+    <path fill="#8FD02E" d="M212,458V430C212,426 213,422 215,418L225,397C227,393 230,391 235,391H287C293,391 297,393 300,397L317,420L343,424C351,425 355,429 355,437V458z"/>
+    <path fill="#16323A" d="M225,420L234,401H262V420zM269,401H286C289,401 291,402 293,405L304,420H269z"/>
+    <path fill="#22302C" d="M210,449H357V458H210z"/>
+    <path stroke="#5E9418" stroke-width="2" fill="none" d="M265.5,424V448M274,430H284"/>
+    <circle cx="347" cy="435" r="4.5" fill="#FFF3CF"/>
+    <path fill="#D8432F" d="M212,430h5v8h-5z"/>
+    <g fill="#111817"><circle cx="243" cy="457" r="15"/><circle cx="323" cy="457" r="15"/></g>
+    <g fill="#F4E3C1"><circle cx="243" cy="457" r="6"/><circle cx="323" cy="457" r="6"/></g>
+  </g>
+</svg>
