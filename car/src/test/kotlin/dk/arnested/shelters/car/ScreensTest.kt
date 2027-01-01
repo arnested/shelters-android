@@ -299,6 +299,20 @@ class ScreensTest {
     }
 
     @Test
+    fun `goes back when the driver changes their mind about a result`() {
+        val nearby = startApp()
+        screens.push(SearchScreen(carContext, loadedState()))
+        val result = search("silkeborg").first()
+
+        result.click()
+        carContext.onBackPressedDispatcher.onBackPressed()
+        result.click()
+        waitForKeyboard()
+
+        assertSame(nearby, screens.top)
+    }
+
+    @Test
     fun `shows the results again after a visit to a shelter`() {
         startApp()
         val search = SearchScreen(carContext, loadedState())

@@ -20,7 +20,10 @@ class SearchScreen(
     private val state: AppState,
 ) : Screen(carContext) {
     private var query = ""
-    private var leaving = false
+
+    /** Shows the next screen. Null until the driver leaves the search. */
+    private var showNext: (() -> Unit)? = null
+    private val leaving get() = showNext != null
 
     private val back =
         object : OnBackPressedCallback(true) {
@@ -67,15 +70,19 @@ class SearchScreen(
      * The car removes the search field before it closes the keyboard, and then it cannot
      * close it. The keyboard stays open on the next screen. But the car also closes the
      * keyboard when the search screen loads, and then the search field is still there.
+     *
+     * If the driver goes back while a result opens, the last call wins.
      */
     private fun leave(showScreen: () -> Unit) {
-        if (leaving) return
-        leaving = true
+        val alreadyLeaving = leaving
+        showNext = showScreen
+        if (alreadyLeaving) return
         invalidate()
         lifecycleScope.launch {
             delay(KEYBOARD_CLOSES_MILLIS)
-            leaving = false
-            showScreen()
+            val show = showNext
+            showNext = null
+            show?.invoke()
         }
     }
 
@@ -89,7 +96,8 @@ class SearchScreen(
                 for (nearby in index.search.search(query, state.position.value, limit)) {
                     addItem(
                         carContext.siteRow(nearby) {
-                            leave { screenManager.push(siteOrShelterScreen(carContext, state, nearby.site)) }
+                            // A late tap must not replace the way back.
+                            if (!leaving) leave { screenManager.push(siteOrShelterScreen(carContext, state, nearby.site)) }
                         },
                     )
                 }
