@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nearby_title">Sheltere tæt på</string>
+    <string name="nearby_loading">Finder sheltere tæt på dig</string>
+    <string name="nearby_turned_off">Slå placering til i bilen</string>
+    <string name="nearby_not_allowed">Tillad placering, eller brug søgning</string>
+
+    <string name="permission_message">Appen skal kende bilens placering for at finde de nærmeste sheltere. Du kan også søge efter en shelter uden.</string>
+    <string name="permission_allow">Tillad placering</string>
+    <string name="permission_denied">Tillad placering for appen i bilens indstillinger</string>
+
+    <string name="search">Søg</string>
+    <string name="search_hint">Navn, by eller kommune</string>
+    <string name="search_help">Søg efter en shelter på navn, by eller kommune</string>
+    <string name="search_nothing">Ingen sheltere fundet</string>
+
+    <string name="shelter">Shelter</string>
+    <string name="shelter_in">Shelter i %1$s</string>
+    <string name="location">Placering</string>
+    <plurals name="shelters">
+        <item quantity="one">%1$d shelter</item>
+        <item quantity="other">%1$d sheltere</item>
+    </plurals>
+    <plurals name="places">
+        <item quantity="one">%1$d plads</item>
+        <item quantity="other">%1$d pladser</item>
+    </plurals>
+
+    <string name="booking_yes">Kan bookes</string>
+    <string name="booking_no">Kan ikke bookes</string>
+    <string name="booking_mixed">Nogle kan bookes</string>
+    <string name="payment_yes">Betaling</string>
+    <string name="payment_no">Gratis</string>
+    <string name="payment_mixed">Delvist gratis</string>
+    <string name="water_yes">Vandhane</string>
+    <string name="water_no">Ingen vandhane</string>
+    <string name="water_mixed">Vandhane til tider</string>
+    <string name="season_all_year">Åbent hele året</string>
+    <string name="season_part_of_year">Åbent en del af året</string>
+    <string name="accessibility_full">Handicapegnet</string>
+    <string name="accessibility_partial">Delvist handicapegnet</string>
+    <string name="accessibility_none">Ikke handicapegnet</string>
+
+    <string name="navigate">Navigér</string>
+    <string name="navigate_error">Bilen har ingen app, der kan navigere til shelteren</string>
+    <string name="more">Mere</string>
+
+    <string name="about">Om</string>
+    <string name="about_source">Data fra GeoFA, @geodanmark</string>
+    <string name="about_license">Licens: CC BY 4.0</string>
+    <string name="about_changed">Seneste ændring: %1$s</string>
+    <string name="about_version">App-version: %1$s</string>
+</resources>

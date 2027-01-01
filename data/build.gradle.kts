@@ -1,0 +1,29 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
+plugins {
+    alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.kotlin.serialization)
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = JvmTarget.JVM_17
+        allWarningsAsErrors = true
+    }
+}
+
+dependencies {
+    implementation(libs.serialization.json)
+    testImplementation(libs.kotlin.test)
+}
+
+tasks.test {
+    val bundled = rootProject.file("car/src/main/assets/shelters.geojson")
+    inputs.file(bundled).withPathSensitivity(PathSensitivity.NONE)
+    systemProperty("bundledShelters", bundled.path)
+}

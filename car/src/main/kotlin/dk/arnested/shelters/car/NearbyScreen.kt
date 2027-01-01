@@ -1,0 +1,148 @@
+package dk.arnested.shelters.car
+
+import androidx.car.app.CarContext
+import androidx.car.app.Screen
+import androidx.car.app.constraints.ConstraintManager
+import androidx.car.app.model.Action
+import androidx.car.app.model.ActionStrip
+import androidx.car.app.model.ItemList
+import androidx.car.app.model.PlaceListMapTemplate
+import androidx.car.app.model.Template
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import dk.arnested.shelters.data.NearbySite
+import dk.arnested.shelters.data.Position
+import dk.arnested.shelters.data.Site
+import dk.arnested.shelters.data.nearestTo
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.launch
+
+/**
+ * A map and a list of the nearest sites.
+ *
+ * A car allows five steps in a row, and new rows in the list count as one step.
+ * New distances do not. That is why the list keeps the same sites while the car
+ * moves. The driver can refresh the list, and that does not count.
+ */
+class NearbyScreen(
+    carContext: CarContext,
+    private val state: AppState,
+) : Screen(carContext) {
+    private var sites: List<Site>? = null
+    private var listedFrom: Position? = null
+    private var measuredFrom: Position? = null
+
+    init {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                // The user comes back to this screen, so the step is free.
+                val moved = distanceFrom(listedFrom)
+                if (moved != null && moved > OUTDATED_METERS) findNearest()
+
+                combine(state.index, state.position, state.locationAllowed, state.locationTurnedOn) { _, _, _, _ -> }
+                    .collect { onChange() }
+            }
+        }
+    }
+
+    private fun onChange() {
+        val moved = distanceFrom(measuredFrom)
+        when {
+            sites == null -> findNearest()
+            moved != null && moved > REMEASURE_METERS -> measuredFrom = state.position.value
+            else -> return
+        }
+        invalidate()
+    }
+
+    private fun distanceFrom(previous: Position?): Double? = previous?.let { state.position.value?.distanceTo(it) }
+
+    private fun findNearest() {
+        val index = state.index.value ?: return
+        val position = state.position.value ?: return
+        val limit = carContext.rowLimit(ConstraintManager.CONTENT_LIMIT_TYPE_PLACE_LIST, MOST_ROWS)
+        sites = index.sites.nearestTo(position, limit).map { it.site }
+        listedFrom = position
+        measuredFrom = position
+    }
+
+    override fun onGetTemplate(): Template {
+        val builder =
+            PlaceListMapTemplate
+                .Builder()
+                .setHeaderAction(Action.APP_ICON)
+                .setActionStrip(actionStrip())
+                .setCurrentLocationEnabled(state.locationAllowed.value)
+        val sites = sites
+        val position = measuredFrom
+        return when {
+            sites != null && position != null -> {
+                builder
+                    .setTitle(carContext.getString(R.string.nearby_title))
+                    .setItemList(list(sites, position))
+                    .setOnContentRefreshListener {
+                        findNearest()
+                        invalidate()
+                    }.build()
+            }
+
+            state.locationAllowed.value -> {
+                // The title can change here without a new step, because the list is not ready.
+                val title = if (state.locationTurnedOn.value) R.string.nearby_loading else R.string.nearby_turned_off
+                builder.setTitle(carContext.getString(title)).setLoading(true).build()
+            }
+
+            else -> {
+                builder
+                    .setTitle(carContext.getString(R.string.nearby_title))
+                    .setItemList(ItemList.Builder().setNoItemsMessage(carContext.getString(R.string.nearby_not_allowed)).build())
+                    .build()
+            }
+        }
+    }
+
+    private fun list(
+        sites: List<Site>,
+        position: Position,
+    ): ItemList =
+        ItemList
+            .Builder()
+            .apply {
+                sites.forEachIndexed { i, site ->
+                    val nearby = NearbySite(site, site.position.distanceTo(position))
+                    addItem(
+                        carContext.siteRow(nearby, marker = (i + 1).toString()) {
+                            screenManager.push(siteOrShelterScreen(carContext, state, site))
+                        },
+                    )
+                }
+            }.build()
+
+    private fun actionStrip(): ActionStrip =
+        ActionStrip
+            .Builder()
+            .addAction(
+                carContext.iconAction(R.string.search, R.drawable.ic_search) {
+                    screenManager.push(SearchScreen(carContext, state))
+                },
+            ).apply {
+                if (!state.locationAllowed.value) {
+                    addAction(
+                        carContext.iconAction(R.string.permission_allow, R.drawable.ic_location) {
+                            screenManager.push(PermissionScreen(carContext, state))
+                        },
+                    )
+                }
+            }.addAction(
+                carContext.iconAction(R.string.about, R.drawable.ic_info) {
+                    screenManager.push(AboutScreen(carContext, state))
+                },
+            ).build()
+
+    private companion object {
+        const val REMEASURE_METERS = 100
+        const val OUTDATED_METERS = 1000
+        const val MOST_ROWS = 20
+    }
+}

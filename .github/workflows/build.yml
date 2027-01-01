@@ -1,0 +1,35 @@
+---
+name: Build and test
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and test
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      # This action also makes sure that the Gradle wrapper is genuine.
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Check formatting, run lint and tests, and build
+        run: ./gradlew --continue spotlessCheck lint test assembleRelease
+      - name: Upload reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reports
+          path: '*/build/reports/'
+      - name: Upload app
+        uses: actions/upload-artifact@v7
+        with:
+          name: shelters-automotive
+          path: automotive/build/outputs/apk/release/*.apk
