@@ -24,6 +24,7 @@ androidx-lifecycle-compose = { module = "androidx.lifecycle:lifecycle-runtime-co
 androidx-test-core = { module = "androidx.test:core", version.ref = "test-core" }
 car-app = { module = "androidx.car.app:app", version.ref = "car-app" }
 car-app-automotive = { module = "androidx.car.app:app-automotive", version.ref = "car-app" }
+car-app-projected = { module = "androidx.car.app:app-projected", version.ref = "car-app" }
 car-app-testing = { module = "androidx.car.app:app-testing", version.ref = "car-app" }
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "compose-bom" }
 compose-material3 = { module = "androidx.compose.material3:material3" }

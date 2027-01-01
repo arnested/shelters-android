@@ -11,8 +11,13 @@
 
     <!-- In Android Auto, these texts replace the texts for cars with built-in Android. -->
     <string name="nearby_turned_off">Turn on location on the phone</string>
-    <!-- Android Auto shows only two lines, which is about 90 characters. -->
-    <string name="permission_message">When it is safe, allow location on the phone to see the nearest shelters.</string>
+    <!--
+        Android Auto shows only two lines, which is about 90 characters. Android shows the
+        question only while the app is open on the phone.
+    -->
+    <string name="permission_message">When it is safe, open the app on the phone. Then tap here to see the nearest shelters.</string>
     <string name="permission_denied">Allow location for the app in the settings of the phone</string>
     <string name="navigate_error">The phone has no app that can navigate to the shelter</string>
+    <string name="range_message">When it is safe, open the app on the phone. Then tap here to see if the car can get there.</string>
+    <string name="range_denied">Allow access to the data of the car in the settings of the phone</string>
 </resources>

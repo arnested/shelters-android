@@ -24,5 +24,5 @@ class SheltersCarAppService : CarAppService() {
         }
 
     override fun onCreateSession(sessionInfo: SessionInfo): Session =
-        SheltersSession(ShelterRepository.shared(this), ::AndroidLocationSource)
+        SheltersSession(ShelterRepository.shared(this), ::AndroidLocationSource, ::CarRangeSource)
 }

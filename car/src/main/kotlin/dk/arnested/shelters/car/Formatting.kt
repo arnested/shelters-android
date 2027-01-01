@@ -84,6 +84,29 @@ internal fun joinWithDistance(
     }
 }
 
+/** Tells if the car can reach a place that is [distance] meters away in a straight line. */
+internal fun Context.rangeText(
+    range: Double,
+    distance: Double?,
+): CharSequence {
+    val text =
+        when {
+            distance == null -> R.string.range
+            distance > range -> R.string.range_too_far
+            distance * ROAD_FACTOR > range -> R.string.range_close
+            else -> R.string.range
+        }
+    // The car writes the distance in place of this character.
+    val place = "\u00A0"
+    return SpannableString(getString(text, place)).apply {
+        val start = lastIndexOf(place)
+        setSpan(DistanceSpan.create(distanceOf(range)), start, start + 1, Spanned.SPAN_INCLUSIVE_INCLUSIVE)
+    }
+}
+
+/** A road is longer than the straight line. */
+private const val ROAD_FACTOR = 1.3
+
 internal fun distanceOf(meters: Double): Distance =
     when {
         meters < 950 -> Distance.create((meters / 50).roundToInt() * 50.0, Distance.UNIT_METERS)

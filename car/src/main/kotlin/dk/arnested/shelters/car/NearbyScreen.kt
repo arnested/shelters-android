@@ -30,6 +30,7 @@ import dk.arnested.shelters.core.R as CoreR
 class NearbyScreen(
     carContext: CarContext,
     private val state: AppState,
+    private val range: RangeState,
 ) : Screen(carContext) {
     private var sites: List<Site>? = null
     private var listedFrom: Position? = null
@@ -115,7 +116,7 @@ class NearbyScreen(
                     val nearby = NearbySite(site, site.position.distanceTo(position))
                     addItem(
                         carContext.siteRow(nearby, marker = (i + 1).toString()) {
-                            screenManager.push(siteOrShelterScreen(carContext, state, site))
+                            screenManager.push(siteOrShelterScreen(carContext, state, range, site))
                         },
                     )
                 }
@@ -126,14 +127,23 @@ class NearbyScreen(
             .Builder()
             .addAction(
                 carContext.iconAction(CoreR.string.search, CoreR.drawable.ic_search) {
-                    screenManager.push(SearchScreen(carContext, state))
+                    screenManager.push(SearchScreen(carContext, state, range))
                 },
             ).apply {
                 if (!state.locationAllowed.value) {
                     addAction(
                         carContext.iconAction(CoreR.string.permission_allow, CoreR.drawable.ic_location) {
-                            screenManager.push(PermissionScreen(carContext, state))
+                            screenManager.push(LocationPermissionScreen(carContext, state, range))
                         },
+                    )
+                } else if (!range.allowed.value) {
+                    // With a title, there is no space for the last button on a narrow screen.
+                    addAction(
+                        Action
+                            .Builder()
+                            .setIcon(carContext.icon(R.drawable.ic_battery))
+                            .setOnClickListener { screenManager.push(RangePermissionScreen(carContext, range)) }
+                            .build(),
                     )
                 }
             }.addAction(

@@ -2,6 +2,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- The range of the car in Android Auto. -->
+    <uses-permission android:name="com.google.android.gms.permission.CAR_FUEL" />
+
     <!-- The app stores only public data, so a transfer to a new phone is harmless. -->
     <application
         android:allowBackup="false"

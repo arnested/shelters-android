@@ -20,15 +20,17 @@ import dk.arnested.shelters.data.Site
 internal fun siteOrShelterScreen(
     carContext: CarContext,
     state: AppState,
+    range: RangeState,
     site: Site,
 ): Screen =
-    site.shelters.singleOrNull()?.let { ShelterScreen(carContext, state, it) }
-        ?: SiteScreen(carContext, state, site)
+    site.shelters.singleOrNull()?.let { ShelterScreen(carContext, state, range, it) }
+        ?: SiteScreen(carContext, state, range, site)
 
 /** The shelters in one site. */
 class SiteScreen(
     carContext: CarContext,
     private val state: AppState,
+    private val range: RangeState,
     private val site: Site,
 ) : Screen(carContext) {
     override fun onGetTemplate(): Template {
@@ -40,7 +42,7 @@ class SiteScreen(
                     .Builder()
                     .setTitle(carContext.nameOf(shelter))
                     .setBrowsable(true)
-                    .setOnClickListener { screenManager.push(ShelterScreen(carContext, state, shelter)) }
+                    .setOnClickListener { screenManager.push(ShelterScreen(carContext, state, range, shelter)) }
             carContext.stayFacts(shelter).ifNotEmpty(row::addText)
             list.addItem(row.build())
         }

@@ -29,6 +29,7 @@ dependencies {
     implementation(platform(libs.compose.bom))
     implementation(libs.androidx.core)
     implementation(libs.androidx.lifecycle.compose)
+    implementation(libs.car.app.projected)
     implementation(libs.compose.material3)
     implementation(libs.maplibre)
     debugImplementation(libs.compose.ui.test.manifest)

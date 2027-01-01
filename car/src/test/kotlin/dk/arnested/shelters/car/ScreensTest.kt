@@ -75,9 +75,19 @@ class ScreensTest {
         override fun positions(): Flow<Position> = position.filterNotNull()
     }
 
+    private class FakeRangeSource(
+        override var isAllowed: Boolean = true,
+        val meters: MutableStateFlow<Double?> = MutableStateFlow(null),
+    ) : RangeSource {
+        override val permission = "range"
+
+        override fun ranges(): Flow<Double?> = meters
+    }
+
     private val carContext = TestCarContext.createCarContext(ApplicationProvider.getApplicationContext())
     private val screens = carContext.getCarService(ScreenManager::class.java) as TestScreenManager
     private val locations = FakeLocationSource()
+    private val ranges = FakeRangeSource()
 
     private val repository by lazy {
         ShelterRepository(
@@ -89,7 +99,7 @@ class ScreensTest {
         )
     }
 
-    private val session by lazy { SheltersSession(repository) { locations } }
+    private val session by lazy { SheltersSession(repository, { locations }, { ranges }) }
 
     private fun startApp(): Screen {
         // The controller only connects the session to the test context. Its moveToState
@@ -300,7 +310,7 @@ class ScreensTest {
     @Test
     fun `closes the keyboard before it goes back`() {
         val nearby = startApp()
-        screens.push(SearchScreen(carContext, loadedState()))
+        screens.push(SearchScreen(carContext, loadedState(), RangeState(ranges)))
         search("silkeborg")
 
         carContext.onBackPressedDispatcher.onBackPressed()
@@ -312,7 +322,7 @@ class ScreensTest {
     @Test
     fun `goes back when the driver changes their mind about a result`() {
         val nearby = startApp()
-        screens.push(SearchScreen(carContext, loadedState()))
+        screens.push(SearchScreen(carContext, loadedState(), RangeState(ranges)))
         val result = search("silkeborg").first()
 
         result.click()
@@ -326,7 +336,7 @@ class ScreensTest {
     @Test
     fun `shows the results again after a visit to a shelter`() {
         startApp()
-        val search = SearchScreen(carContext, loadedState())
+        val search = SearchScreen(carContext, loadedState(), RangeState(ranges))
         screens.push(search)
         val before = search("silkeborg").map { it.title() }
         search("silkeborg").first().click()
@@ -391,6 +401,95 @@ class ScreensTest {
         assertEquals(4, screens.stackSize)
     }
 
+    private fun nearbyActions() = nearbyTemplate().actionStrip!!.actions
+
+    /** The first row of the first shelter that the list shows. */
+    private fun openShelter(): Row {
+        nearbyTemplate()
+            .itemList!!
+            .rows()
+            .first()
+            .click()
+        (screens.top as? SiteScreen)?.let { site ->
+            assertIs<ListTemplate>(site.onGetTemplate())
+                .singleList!!
+                .rows()
+                .first()
+                .click()
+        }
+        return placeRow()
+    }
+
+    private fun placeRow() =
+        assertIs<PaneTemplate>(assertIs<ShelterScreen>(screens.top).onGetTemplate())
+            .pane.rows
+            .first()
+
+    @Test
+    fun `shows the range of the car on a shelter`() {
+        locations.position.value = silkeborg
+        ranges.meters.value = 210_000.0
+        startApp()
+
+        val row = openShelter()
+
+        assertEquals(2, row.texts.size)
+        assertEquals("Rækkevidde: \u00A0", row.lines().last())
+    }
+
+    @Test
+    fun `shows no range when the car does not tell it`() {
+        locations.position.value = silkeborg
+        startApp()
+
+        assertEquals(1, openShelter().texts.size)
+    }
+
+    @Test
+    fun `asks for the range and then shows it`() {
+        locations.position.value = silkeborg
+        ranges.isAllowed = false
+        ranges.meters.value = 210_000.0
+        startApp()
+        assertEquals(listOf("Søg", null, "Om"), nearbyActions().map { it.title?.toString() })
+        assertNotNull(nearbyActions()[1].icon)
+
+        nearbyActions()[1].click()
+        val question = assertIs<MessageTemplate>(assertIs<RangePermissionScreen>(screens.top).onGetTemplate())
+        assertEquals(listOf("Tillad rækkevidde"), question.actions.map { it.title.toString() })
+        assertTrue(
+            question.actions
+                .single()
+                .onClickDelegate!!
+                .isParkedOnly,
+        )
+        question.actions.single().click()
+        val request = carContext.lastPermissionRequestInfo!!
+        assertEquals(listOf("range"), request.permissionsRequested)
+
+        // A refusal keeps the question on the screen.
+        request.listener.onRequestPermissionsResult(emptyList(), listOf("range"))
+        assertIs<RangePermissionScreen>(screens.top)
+
+        ranges.isAllowed = true
+        request.listener.onRequestPermissionsResult(listOf("range"), emptyList())
+        idle()
+
+        assertEquals(listOf("Søg", "Om"), nearbyActions().map { it.title.toString() })
+        assertEquals(1, screens.stackSize)
+        assertEquals(2, openShelter().texts.size)
+    }
+
+    @Test
+    fun `asks for the position before the range`() {
+        locations.isAllowed = false
+        ranges.isAllowed = false
+        startApp()
+        screens.pop()
+
+        assertEquals(listOf("Søg", "Tillad placering", "Om"), nearbyActions().map { it.title.toString() })
+    }
+
     @Test
     fun `all sites and shelters make valid screens`() = checkAllShelters()
 
@@ -402,10 +501,11 @@ class ScreensTest {
         val state = loadedState()
         val sites = state.index.value!!.sites
         assertTrue(sites.size > 1000)
+        val range = RangeState(ranges)
         for (site in sites) {
-            assertNotNull(SiteScreen(carContext, state, site).onGetTemplate())
+            assertNotNull(SiteScreen(carContext, state, range, site).onGetTemplate())
             for (shelter in site.shelters) {
-                val pane = (ShelterScreen(carContext, state, shelter).onGetTemplate() as PaneTemplate).pane
+                val pane = (ShelterScreen(carContext, state, range, shelter).onGetTemplate() as PaneTemplate).pane
                 assertTrue(pane.rows.size in 1..4, shelter.id)
                 val texts = pane.rows.map { it.title.toString() } + carContext.descriptionOf(shelter).orEmpty()
                 assertTrue(texts.none { Regex("</?(p|span|br|strong)\\b") in it }, shelter.id)

@@ -51,19 +51,23 @@ class PhoneTextsTest {
             CarR.string.permission_message,
             CarR.string.permission_denied,
             CarR.string.navigate_error,
+            CarR.string.range_message,
+            CarR.string.range_denied,
         )) {
             assertTrue("telefon" in context.getString(text).lowercase(), context.getString(text))
         }
     }
 
     @Test
-    fun `the permission message fits in two lines in Android Auto`() {
+    fun `the permission messages fit in two lines in Android Auto`() {
         assertTrue(context.getString(CarR.string.permission_message).length <= 90)
+        assertTrue(context.getString(CarR.string.range_message).length <= 90)
     }
 
     @Test
     @Config(qualifiers = "en")
-    fun `the permission message in English fits in two lines in Android Auto`() {
+    fun `the permission messages in English fit in two lines in Android Auto`() {
         assertTrue(context.getString(CarR.string.permission_message).length <= 90)
+        assertTrue(context.getString(CarR.string.range_message).length <= 90)
     }
 }

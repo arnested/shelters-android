@@ -30,6 +30,7 @@ import dk.arnested.shelters.core.R as CoreR
 class ShelterScreen(
     carContext: CarContext,
     private val state: AppState,
+    private val range: RangeState,
     private val shelter: Shelter,
 ) : Screen(carContext) {
     override fun onGetTemplate(): Template {
@@ -71,6 +72,8 @@ class ShelterScreen(
         val row = Row.Builder().setTitle(shelter.municipality ?: carContext.getString(CoreR.string.location))
         val distance = state.position.value?.distanceTo(shelter.position)
         joinWithDistance(distance, listOfNotNull(shelter.address)).ifNotEmpty(row::addText)
+        // The line keeps its value until the driver opens the screen again. A new value can count as a step.
+        range.meters.value?.let { row.addText(carContext.rangeText(it, distance)) }
         return row.build()
     }
 

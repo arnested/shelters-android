@@ -5,4 +5,11 @@
     <string name="permission_message">Appen skal kende bilens placering for at finde de nærmeste sheltere. Du kan også søge efter en shelter uden.</string>
     <string name="permission_denied">Tillad placering for appen i bilens indstillinger</string>
     <string name="navigate_error">Bilen har ingen app, der kan navigere til shelteren</string>
+    <string name="range">Rækkevidde: %1$s</string>
+    <string name="range_close">Tæt på bilens rækkevidde: %1$s</string>
+    <string name="range_too_far">Uden for bilens rækkevidde: %1$s</string>
+    <string name="range_title">Bilens rækkevidde</string>
+    <string name="range_allow">Tillad rækkevidde</string>
+    <string name="range_message">Appen kan vise, om bilen kan nå frem til en shelter. Den skal have adgang til bilens rækkevidde.</string>
+    <string name="range_denied">Tillad adgang til bilens oplysninger i bilens indstillinger</string>
 </resources>

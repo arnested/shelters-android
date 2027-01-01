@@ -14,6 +14,8 @@ The app can:
   moves to the results and shows only them
 * show facts such as the number of places, booking, payment and water
 * start navigation to a shelter in the navigation app of the phone or the car
+* tell if the car can reach a shelter on the energy that is left in the battery
+  or the tank. Some cars do not give this information to apps
 
 The app is in Danish and English. The descriptions of the shelters are mostly in
 Danish.
@@ -32,6 +34,11 @@ The map on the phone comes from [OpenFreeMap], which uses data from
 OpenStreetMap. It is free and needs no key. Without a network connection, the
 phone shows the parts of the map that you looked at before. The shelters are
 always on the map.
+
+The app reads the range of the car only after you allow it. The app compares the
+range with the distance in a straight line, and a road is longer. That is why the
+app also warns you when the shelter is close to the limit. The app does not save
+or send the range.
 
 ## Modules
 
@@ -89,6 +96,18 @@ real phone.
    "$ANDROID_HOME"/extras/google/auto/desktop-head-unit
    ```
 
+To test the range of the car:
+
+1. Copy `extras/google/auto/config/default_720p.ini` from the Android SDK, and
+   add `fuel = true` under `[sensors]` in the copy.
+2. Start the Desktop Head Unit with `-c` and the path to the copy.
+3. Open Shelters on the phone. Android shows the question about the permission
+   only while the app is open there.
+4. In Shelters in the Desktop Head Unit, tap the battery, and allow the access on
+   the phone.
+5. Type `range 210` in the window where you started the Desktop Head Unit. The
+   number is the range in kilometers.
+
 ## Run the app for Android Automotive OS
 
 Use an emulator with a system image for Android Automotive that includes Google
@@ -99,7 +118,7 @@ Play. Install the app with this command:
 ```
 
 The car hides the buttons on the map after about ten seconds. To see them again,
-tap the map.
+tap the map. The range of the car in the emulator is 50 km.
 
 A real car installs these apps only from Google Play. The app is not on Google
 Play yet, but you can [test it in your own car](#test-in-a-real-car).

@@ -21,6 +21,7 @@ import dk.arnested.shelters.core.R as CoreR
 class SearchScreen(
     carContext: CarContext,
     private val state: AppState,
+    private val range: RangeState,
 ) : Screen(carContext) {
     private var query = ""
 
@@ -100,7 +101,7 @@ class SearchScreen(
                     addItem(
                         carContext.siteRow(nearby) {
                             // A late tap must not replace the way back.
-                            if (!leaving) leave { screenManager.push(siteOrShelterScreen(carContext, state, nearby.site)) }
+                            if (!leaving) leave { screenManager.push(siteOrShelterScreen(carContext, state, range, nearby.site)) }
                         },
                     )
                 }

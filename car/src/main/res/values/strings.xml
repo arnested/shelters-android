@@ -5,4 +5,11 @@
     <string name="permission_message">The app needs the location of the car to find the nearest shelters. You can also search for a shelter without it.</string>
     <string name="permission_denied">Allow location for the app in the settings of the car</string>
     <string name="navigate_error">The car has no app that can navigate to the shelter</string>
+    <string name="range">Range: %1$s</string>
+    <string name="range_close">Close to the range of the car: %1$s</string>
+    <string name="range_too_far">Beyond the range of the car: %1$s</string>
+    <string name="range_title">Range of the car</string>
+    <string name="range_allow">Allow range</string>
+    <string name="range_message">The app can show if the car can reach a shelter. It needs access to the range of the car.</string>
+    <string name="range_denied">Allow access to the information of the car in the settings of the car</string>
 </resources>
