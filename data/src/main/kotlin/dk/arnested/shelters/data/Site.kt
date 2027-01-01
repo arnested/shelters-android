@@ -77,26 +77,31 @@ private val number = Regex("\\d+")
 /** Sorts "Shelter 2" before "Shelter 10". */
 private fun sortKey(name: String): String = name.lowercase().replace(number) { it.value.padStart(LONGEST_NUMBER, '0') }
 
-private const val SHORTEST_COMMON_NAME = 5
+private const val SHORTEST_COMMON_START = 5
+
+/** All the names end with the same words, so a short name such as "Lyø" is a real one. */
+private const val SHORTEST_COMMON_END = 3
+
 private val trailingNoise =
     Regex("""(?:[\s\-–,.:(/]+|\b(?:shelter|shelters|sheltere|nr|no)\b)+$""", RegexOption.IGNORE_CASE)
 private val leadingNoise =
-    Regex("""^(?:[\s\-–,.:()/\d]+|\b(?:shelter|shelters|sheltere|nr|no)\b)+""", RegexOption.IGNORE_CASE)
+    Regex("""^(?:lejrplads med\b)?(?:[\s\-–,.:()/\d]+|\b(?:shelter|shelters|sheltere|nr|no)\b)+""", RegexOption.IGNORE_CASE)
 private val genericName =
-    Regex("""(?:shelter|shelters|sheltere|shelterplads|shelterpladsen)(?: (?:i|ved|på|v))?""", RegexOption.IGNORE_CASE)
+    Regex("""(?:shelter|shelters|sheltere|shelterplads|shelterpladsen|lejrplads)(?: (?:i|ved|på|v|med))?""", RegexOption.IGNORE_CASE)
 
 /** For example "Nyord - shelter 1" and "Nyord - shelter 4" give "Nyord". */
 internal fun commonName(names: List<String>): String? {
     val first = names.firstOrNull() ?: return null
     if (names.all { it == first }) return first
-    return listOf(commonStart(names), commonEnd(names)).firstOrNull { it.length >= SHORTEST_COMMON_NAME && !genericName.matches(it) }
+    return commonStart(names).takeIf { it.length >= SHORTEST_COMMON_START && !genericName.matches(it) }
+        ?: commonEnd(names).takeIf { it.length >= SHORTEST_COMMON_END && !genericName.matches(it) }
         ?: first
 }
 
 private fun commonStart(names: List<String>): String {
     val prefix = names.reduce { a, b -> a.commonPrefixWith(b, ignoreCase = true) }
 
-    // A part of a word, of a number or of a text in parentheses is not a name.
+    // A part of a word, of a number or of a text in parentheses or quotation marks is not a name.
     fun cuts(isPart: (Char) -> Boolean) =
         prefix.isNotEmpty() && isPart(prefix.last()) && names.any { it.length > prefix.length && isPart(it[prefix.length]) }
     val whole =
@@ -106,7 +111,8 @@ private fun commonStart(names: List<String>): String {
             else -> prefix
         }
     val closed = if (whole.lastIndexOf('(') > whole.lastIndexOf(')')) whole.substringBeforeLast('(') else whole
-    return closed.replace(trailingNoise, "")
+    val quoted = if (closed.count { it == '"' } % 2 == 1) closed.substringBeforeLast('"') else closed
+    return quoted.replace(trailingNoise, "")
 }
 
 /** For example "Shelter (1) - Skelhøj" and "Shelter (2) - Skelhøj" give "Skelhøj". */

@@ -84,5 +84,22 @@ class SiteTest {
             commonName(listOf("Shelter (44458) - Shelterplads ved Skelhøj", "Shelter (44511) - Shelterplads ved Skelhøj")),
         )
         assertEquals("Nordre Plads", commonName(listOf("Nordre Plads", "Søndre Plads")))
+        assertEquals(
+            "Vestre Stigtehave",
+            commonName(listOf("Lejrplads med shelter 1 -  Vestre Stigtehave", "Lejrplads med Shelter 2 -  Vestre Stigtehave")),
+        )
+    }
+
+    @Test
+    fun `the name of a site tells where it is`() {
+        assertEquals("Lyø", commonName(listOf("Lejrplads med shelter 1 - Lyø", "Lejrplads med shelter 2 - Lyø")))
+        assertEquals("Lejrplads Nørreå - shelter 1", commonName(listOf("Lejrplads Nørreå - shelter 1", "Lejrplads ved Nørreå - shelter 2")))
+        assertEquals("Lejrplads Sjørup Skov", commonName(listOf("Lejrplads Sjørup Skov - shelter 1", "Lejrplads Sjørup Skov - shelter 2")))
+    }
+
+    @Test
+    fun `the name of a site has no half quotation`() {
+        assertEquals("Store Okseø", commonName(listOf("Store Okseø \"Mejsen\"", "Store Okseø \"Mågen\"")))
+        assertEquals("Skoven \"Uglen\"", commonName(listOf("Skoven \"Uglen\" - shelter 1", "Skoven \"Uglen\" - shelter 2")))
     }
 }
