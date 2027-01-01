@@ -1,11 +1,15 @@
 package dk.arnested.shelters
 
+import android.content.ClipboardManager
 import android.content.Intent
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.Text
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotFocused
+import androidx.compose.ui.test.doubleClick
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -16,10 +20,14 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.Insets
@@ -29,6 +37,7 @@ import dk.arnested.shelters.core.AppState
 import dk.arnested.shelters.core.LocationSource
 import dk.arnested.shelters.core.ShelterRepository
 import dk.arnested.shelters.core.nameOf
+import dk.arnested.shelters.core.textOf
 import dk.arnested.shelters.data.Position
 import dk.arnested.shelters.data.ShelterStore
 import dk.arnested.shelters.data.Site
@@ -237,6 +246,41 @@ class PhoneScreenTest {
         val call = assertNotNull(shadowOf(compose.activity).nextStartedActivity)
         assertEquals(Intent.ACTION_DIAL, call.action)
         assertEquals("tel:${phoneNumberOf(withPhone.link)}", call.dataString)
+    }
+
+    /** With a mouse, because the magnifier for a finger cannot run here. */
+    @Test
+    fun `the user can copy the description`() {
+        val model = start()
+        val firstWord = Regex("""^\p{L}{5,}(?= )""")
+        val (shelter, word) =
+            model.state.index.value!!
+                .sites
+                .flatMap { it.shelters }
+                .firstNotNullOf { shelter ->
+                    compose.activity
+                        .textOf(shelter)
+                        ?.let(firstWord::find)
+                        ?.let { shelter to it.value }
+                }
+        compose.runOnUiThread { model.open(shelter) }
+        compose.onNodeWithText("Navigér").performTouchInput { swipeUp(startY = top, endY = top - 600f) }
+        compose.waitForIdle()
+
+        compose
+            .onNodeWithText(compose.activity.textOf(shelter)!!)
+            .performMouseInput { doubleClick(topLeft + Offset(20f, 10f)) }
+        compose.onRoot().performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.C) } }
+        compose.waitForIdle()
+
+        val clipboard = compose.activity.getSystemService(ClipboardManager::class.java)
+        assertEquals(
+            word,
+            clipboard.primaryClip
+                ?.getItemAt(0)
+                ?.text
+                ?.toString(),
+        )
     }
 
     @Test

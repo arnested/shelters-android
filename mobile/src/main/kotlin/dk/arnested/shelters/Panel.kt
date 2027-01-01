@@ -26,6 +26,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -257,42 +258,48 @@ private fun ShelterPage(
 ) {
     val context = LocalContext.current
     PageTitle(context.nameOf(shelter), model::goBack)
-    Column(
-        Modifier
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp)
-            .padding(bottomPadding()),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Detail(placeText(position?.distanceTo(shelter.position), shelter.municipality))
-            Detail(shelter.address.orEmpty())
-            Fact(context.stayFacts(shelter))
-            Fact(context.facilityFacts(shelter))
+    SelectionContainer {
+        Column(
+            Modifier
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp)
+                .padding(bottomPadding()),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Detail(placeText(position?.distanceTo(shelter.position), shelter.municipality))
+                Detail(shelter.address.orEmpty())
+                Fact(context.stayFacts(shelter))
+                Fact(context.facilityFacts(shelter))
+            }
+            DisableSelection {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = { context.navigateTo(shelter) }) {
+                        Icon(painterResource(CoreR.drawable.ic_navigate), null, Modifier.padding(end = 8.dp).size(18.dp))
+                        Text(stringResource(CoreR.string.navigate))
+                    }
+                    webAddressOf(shelter.link)?.let { address ->
+                        OutlinedButton(onClick = { context.open(Intent(Intent.ACTION_VIEW, address.toUri()), R.string.website_error) }) {
+                            Text(stringResource(R.string.website))
+                        }
+                    }
+                    phoneNumberOf(shelter.link)?.let { number ->
+                        OutlinedButton(onClick = { context.open(Intent(Intent.ACTION_DIAL, "tel:$number".toUri()), R.string.call_error) }) {
+                            Text(stringResource(R.string.call))
+                        }
+                    }
+                    emailAddressOf(shelter.link)?.let { address ->
+                        OutlinedButton(
+                            onClick = { context.open(Intent(Intent.ACTION_SENDTO, "mailto:$address".toUri()), R.string.email_error) },
+                        ) {
+                            Text(stringResource(R.string.email))
+                        }
+                    }
+                }
+            }
+            linkTextOf(shelter.link)?.let { Text(it) }
+            context.textOf(shelter)?.let { Text(it) }
         }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = { context.navigateTo(shelter) }) {
-                Icon(painterResource(CoreR.drawable.ic_navigate), null, Modifier.padding(end = 8.dp).size(18.dp))
-                Text(stringResource(CoreR.string.navigate))
-            }
-            webAddressOf(shelter.link)?.let { address ->
-                OutlinedButton(onClick = { context.open(Intent(Intent.ACTION_VIEW, address.toUri()), R.string.website_error) }) {
-                    Text(stringResource(R.string.website))
-                }
-            }
-            phoneNumberOf(shelter.link)?.let { number ->
-                OutlinedButton(onClick = { context.open(Intent(Intent.ACTION_DIAL, "tel:$number".toUri()), R.string.call_error) }) {
-                    Text(stringResource(R.string.call))
-                }
-            }
-            emailAddressOf(shelter.link)?.let { address ->
-                OutlinedButton(onClick = { context.open(Intent(Intent.ACTION_SENDTO, "mailto:$address".toUri()), R.string.email_error) }) {
-                    Text(stringResource(R.string.email))
-                }
-            }
-        }
-        linkTextOf(shelter.link)?.let { SelectionContainer { Text(it) } }
-        context.textOf(shelter)?.let { Text(it) }
     }
 }
 
