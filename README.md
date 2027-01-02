@@ -188,15 +188,25 @@ cars. For example, `versionCode` 3 becomes 30 and 31.
 1. In the Play Console, create an app with the package name
    `dk.arnested.shelters`.
 2. Go to "Test and release", "Advanced settings", "Form factors". Add Android
-   Automotive OS, and select the dedicated release track for it. Add Android
-   Auto too.
-3. Go to "Test and release", "Testing", "Internal testing". Add the Google
-   account that you use in the car and on the phone to the list of testers.
-4. Create a release for Android Automotive OS, and upload the package for it.
-5. Create a release for phones, and upload the package for phones.
-6. Open the link for testers with the same Google account, and accept the test.
+   Automotive OS.
+3. Select "Manage" for Android Automotive OS, and then "Use a dedicated release
+   track for Android Automotive OS". You cannot change this later.
+4. If Android Auto is in the list of form factors, add it. If it is not there,
+   look again after you upload the package for phones.
+5. Go to "Test and release", "Testing", "Internal testing". Make a list of
+   testers with the Google account that you use in the car and on the phone.
+6. Create a release, and upload the package for phones.
+7. In the menu at the top of the page, change from phones to Android Automotive
+   OS. Select the same list of testers, create a release, and upload the package
+   for cars.
+8. Open the link for testers with the same Google account, and accept the test.
    The link can take some hours to work the first time.
-7. Install the app from Google Play in the car or on the phone.
+9. If the phone has a version that is not from Google Play, uninstall it. Google
+   Play signs the app with a different key, so it cannot replace that version.
+10. Install the app from Google Play in the car or on the phone.
+
+The Play Console also asks for a store page and a closed test. An internal test
+does not need them.
 
 ## Maintenance
 
