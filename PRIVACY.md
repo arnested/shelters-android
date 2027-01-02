@@ -27,7 +27,7 @@ The app downloads two things. Each server gets the IP address of your device and
 some technical information, such as the model of the device and the version of
 Android. The connections are encrypted.
 
-The list of shelters comes from shelters.arnested.dk, which is a website on
+The list of shelters comes from data.shelters.arnested.dk, which is a website on
 GitHub. GitHub saves IP addresses for security. Privacy policy of GitHub:
 <https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement>
 

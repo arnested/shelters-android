@@ -128,7 +128,7 @@ class ShelterStore(
     }
 
     companion object {
-        const val DEFAULT_URL = "https://shelters.arnested.dk/shelters.geojson"
+        const val DEFAULT_URL = "https://data.shelters.arnested.dk/shelters.geojson"
         private const val MINIMUM_SHELTERS = 1000
         private const val CHECK_INTERVAL_MILLIS = 24 * 60 * 60 * 1000L
         private const val TIMEOUT_MILLIS = 30_000

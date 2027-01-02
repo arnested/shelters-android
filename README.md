@@ -23,7 +23,7 @@ Danish.
 
 ## Data
 
-The shelters come from <https://shelters.arnested.dk/shelters.geojson>. The
+The shelters come from <https://data.shelters.arnested.dk/shelters.geojson>. The
 project [arnested/shelters] updates that file every night with data from GeoFA.
 
 The app contains a copy of the file, so it works without a network connection.

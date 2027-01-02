@@ -19,7 +19,7 @@ data class ShelterData(
     val sites: List<Site> by lazy { groupIntoSites(shelters) }
 }
 
-/** Reads the file from https://shelters.arnested.dk/shelters.geojson. */
+/** Reads the file from https://data.shelters.arnested.dk/shelters.geojson. */
 object ShelterParser {
     private val json =
         Json {

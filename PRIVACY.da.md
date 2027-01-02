@@ -27,8 +27,8 @@ Appen henter to ting. Hver server får din enheds IP-adresse og nogle tekniske
 oplysninger, for eksempel enhedens model og versionen af Android. Forbindelserne
 er krypterede.
 
-Listen over sheltere kommer fra shelters.arnested.dk, som er en hjemmeside hos
-GitHub. GitHub gemmer IP-adresser af hensyn til sikkerheden. GitHubs
+Listen over sheltere kommer fra data.shelters.arnested.dk, som er en hjemmeside
+hos GitHub. GitHub gemmer IP-adresser af hensyn til sikkerheden. GitHubs
 privatlivspolitik:
 <https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement>
 

@@ -27,7 +27,7 @@ jobs:
           curl --silent --show-error --fail --location --compressed
           --retry 5 --retry-all-errors
           --output core/src/main/assets/shelters.geojson
-          https://shelters.arnested.dk/shelters.geojson
+          https://data.shelters.arnested.dk/shelters.geojson
       # The tests read all shelters in the new file.
       - name: Test and build
         run: >-
