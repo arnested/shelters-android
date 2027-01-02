@@ -144,6 +144,17 @@ Permissions have rules too:
 * Do not copy names, phone numbers or email addresses of real persons from the
   data into the code. Use invented ones in the tests.
 
+## Website
+
+* The `site` folder has one page in Danish and one in English. If you change one
+  of them, change the other too.
+* The pages do not load anything from other servers, and they have no cookies and
+  no statistics. The app promises privacy, so its website does the same.
+* The pages say that the app is not on Google Play yet. Change that text when the
+  owner publishes the app.
+* If a function of the app changes, make sure that the pages and the texts in
+  `play-store` are still true.
+
 ## Licenses
 
 * The About page must show which license belongs to the app, the data and the

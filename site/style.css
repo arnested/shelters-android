@@ -1,0 +1,265 @@
+/* The colors come from the icon and the store picture of the app. */
+:root {
+  color-scheme: light dark;
+  --night: #16323a;
+  --sand: #f4e3c1;
+  --road: #26332f;
+  --page: #f8faf5;
+  --ink: #1a211c;
+  --soft: #4c5950;
+  --line: #d3dcd3;
+  --green: #2e5e3e;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #161c18;
+    --ink: #e7ece6;
+    --soft: #a9b6ac;
+    --line: #333e37;
+    --green: #9fd3ae;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 1.0625rem/1.6 system-ui, sans-serif;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+}
+
+h3 {
+  font-size: 1.1875rem;
+  letter-spacing: -0.01em;
+}
+
+p {
+  margin: 0;
+  max-width: 62ch;
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--green);
+  text-underline-offset: 0.2em;
+}
+
+a:focus-visible {
+  outline: 3px solid currentcolor;
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.wrap {
+  width: min(70rem, 100% - 2.5rem);
+  margin-inline: auto;
+}
+
+/* The top is a night sky that continues into the drawing. */
+.top {
+  overflow: hidden;
+  background: var(--night);
+  color: var(--sand);
+}
+
+.top a {
+  color: inherit;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 1.25rem;
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-weight: 650;
+  font-size: 1.1875rem;
+}
+
+.name img {
+  border-radius: 10px;
+}
+
+.intro {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 1.25rem;
+  padding-top: clamp(1.5rem, 4vw, 3rem);
+}
+
+.intro h1 {
+  max-width: 13ch;
+  font-size: clamp(2.5rem, 6.4vw, 4.75rem);
+}
+
+.intro p {
+  max-width: 44ch;
+  font-size: 1.1875rem;
+}
+
+.intro .status {
+  font-size: 1rem;
+}
+
+.scene {
+  display: block;
+  width: max(100%, 44rem);
+  max-width: none;
+  margin: 0 0 0 -3.5rem;
+}
+
+@media (min-width: 48rem) {
+  .scene {
+    width: 100%;
+    margin-left: 0;
+  }
+}
+
+@media (min-width: 64rem) {
+  .scene {
+    margin-top: -15vw;
+  }
+}
+
+.part {
+  display: grid;
+  gap: 2.5rem;
+  align-items: center;
+  padding-block: clamp(3.5rem, 8vw, 6.5rem);
+}
+
+.text {
+  display: grid;
+  gap: 1.125rem;
+}
+
+.text ul {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.text ul ::marker {
+  color: var(--green);
+}
+
+.phones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.phones img {
+  border: 1px solid var(--line);
+  border-radius: clamp(14px, 3vw, 26px);
+}
+
+@media (min-width: 56rem) {
+  .part {
+    grid-template-columns: 5fr 6fr;
+    gap: 4.5rem;
+  }
+
+  .phones {
+    gap: 1.75rem;
+  }
+
+  .phones img:last-child {
+    margin-top: 3.5rem;
+  }
+}
+
+/* The car part is the road from the drawing, in light and in dark mode. */
+.car {
+  background: var(--road);
+  color: #f1eee6;
+}
+
+.car ul ::marker {
+  color: var(--sand);
+}
+
+.car img {
+  border: 10px solid #0c100e;
+  border-radius: 20px;
+}
+
+@media (min-width: 56rem) {
+  .car .part {
+    grid-template-columns: 6fr 5fr;
+  }
+
+  .car .text {
+    order: 1;
+  }
+}
+
+.facts {
+  display: grid;
+  gap: 2.5rem 4.5rem;
+  padding-block: clamp(3.5rem, 8vw, 6.5rem);
+}
+
+.facts section {
+  display: grid;
+  gap: 0.625rem;
+  align-content: start;
+}
+
+@media (min-width: 48rem) {
+  .facts {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+footer {
+  border-top: 1px solid var(--line);
+  color: var(--soft);
+  font-size: 0.9375rem;
+}
+
+footer .wrap {
+  display: grid;
+  gap: 1rem;
+  padding-block: 2rem 3rem;
+}
+
+footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+}
+
+footer p {
+  max-width: 80ch;
+}

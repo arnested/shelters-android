@@ -1,0 +1,39 @@
+---
+name: Website
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - site/**
+      - play-store/**
+      - .github/workflows/website.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Publish on GitHub Pages
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Put the website together
+        run: site/build.sh build/site
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/site
+      - name: Publish
+        id: deployment
+        uses: actions/deploy-pages@v5

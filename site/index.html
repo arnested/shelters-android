@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sheltere: find en shelter på telefonen og i bilen</title>
+  <meta name="description" content="Appen Sheltere viser mere end 1.800 sheltere i hele Danmark, både på telefonen og på skærmen i bilen.">
+  <link rel="canonical" href="https://shelters.arnested.dk/">
+  <link rel="alternate" hreflang="da" href="https://shelters.arnested.dk/">
+  <link rel="alternate" hreflang="en" href="https://shelters.arnested.dk/en/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="da_DK">
+  <meta property="og:url" content="https://shelters.arnested.dk/">
+  <meta property="og:title" content="Sheltere">
+  <meta property="og:description" content="Find den nærmeste shelter i Danmark på telefonen og i bilen.">
+  <meta property="og:image" content="https://shelters.arnested.dk/images/feature-graphic.png">
+  <meta name="theme-color" content="#16323a">
+  <link rel="icon" href="/images/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap bar">
+      <div class="name"><img src="/images/icon.svg" alt="" width="44" height="44">Sheltere</div>
+      <a href="/en/" lang="en" hreflang="en">English</a>
+    </div>
+    <div class="wrap intro">
+      <h1>Find et sted at sove i naturen</h1>
+      <p>Appen viser mere end 1.800 sheltere i hele Danmark, både på telefonen og på skærmen i bilen.</p>
+      <p class="status">Appen er i test og kan ikke hentes på Google Play endnu. Du kan <a href="https://github.com/arnested/shelters-android">følge den på GitHub</a>.</p>
+    </div>
+    <img class="scene" src="/images/feature-graphic.svg" alt="" width="1024" height="500">
+  </header>
+
+  <main>
+    <div class="wrap part">
+      <section class="text">
+        <h2>På telefonen</h2>
+        <p>Se de nærmeste sheltere på et kort og i en liste, eller søg på navn, by, vej eller kommune.</p>
+        <ul>
+          <li>Se antal pladser, og om der er booking, betaling og vandhane, når det er oplyst.</li>
+          <li>Start navigationen til shelteren.</li>
+          <li>Åbn hjemmesiden, ring op eller skriv en mail, når shelteren har de oplysninger.</li>
+        </ul>
+        <p>Appen virker på telefoner og tablets med Android 10 eller nyere.</p>
+      </section>
+      <div class="phones">
+        <picture>
+          <source srcset="/images/phone-4-dark.png" media="(prefers-color-scheme: dark)">
+          <img src="/images/phone-1-map.png" alt="Kort over sheltere omkring Silkeborg med en liste over de nærmeste" width="1080" height="1920">
+        </picture>
+        <img src="/images/phone-3-shelter.png" alt="Siden om en shelter i Svendborg med pladser, booking og en knap til navigation" width="1080" height="1920" loading="lazy">
+      </div>
+    </div>
+
+    <div class="car">
+      <div class="wrap part">
+        <section class="text">
+          <h2>I bilen</h2>
+          <p>Den samme app virker med Android Auto og i biler med Google indbygget.</p>
+          <ul>
+            <li>Afstanden er et skøn over vejen dertil. En shelter på den anden side af fjorden står derfor ikke øverst på listen.</li>
+            <li>Appen kan vise, om du kan nå frem på den strøm eller det brændstof, der er tilbage. Det kræver, at bilen oplyser sin rækkevidde.</li>
+            <li>Bilens egen navigation viser vej.</li>
+          </ul>
+        </section>
+        <img src="/images/landscape-1-map.png" alt="Bilens skærm med et kort og de nærmeste sheltere ved Silkeborg" width="1024" height="768" loading="lazy">
+      </div>
+    </div>
+
+    <div class="wrap facts">
+      <section>
+        <h3>Uden net</h3>
+        <p>Appen har altid en kopi af listen over sheltere. Du kan derfor søge og finde de nærmeste, selv om der ikke er dækning i skoven. Uden net viser telefonen kun de dele af kortet, som du har set før.</p>
+      </section>
+      <section>
+        <h3>Dit privatliv</h3>
+        <p>Appen har ingen reklamer og kræver ingen konto. Den bruger din placering til at finde de nærmeste sheltere, men gemmer den ikke. Læs <a href="https://github.com/arnested/shelters-android/blob/main/PRIVACY.da.md">privatlivspolitikken</a>.</p>
+      </section>
+      <section>
+        <h3>Oplysningerne om sheltere</h3>
+        <p>De kommer fra GeoFA, som er en fælles offentlig database for kommunerne i Danmark. De bliver skrevet ind af mennesker og kan være forkerte eller forældede. Kontrollér derfor reglerne for stedet, før du tager afsted.</p>
+      </section>
+      <section>
+        <h3>Åben kildekode</h3>
+        <p>Appen er gratis, og alle kan læse koden. Har du fundet en fejl, eller mangler du noget, så <a href="https://github.com/arnested/shelters-android/issues">skriv på GitHub</a>.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <nav aria-label="Links">
+        <a href="https://github.com/arnested/shelters-android">Kildekode</a>
+        <a href="https://github.com/arnested/shelters-android/blob/main/PRIVACY.da.md">Privatlivspolitik</a>
+        <a href="https://github.com/arnested/shelters">Data om sheltere</a>
+      </nav>
+      <p>Appen er lavet af Arne Jørgensen. Den er ikke en officiel app fra kommunerne eller GeoDanmark.</p>
+      <p>Data om sheltere: GeoFA, <a href="https://www.geodanmark.dk/home/vejledninger/vilkaar-for-data-anvendelse/">@geodanmark</a>, med licensen <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Kortet på telefonen: <a href="https://openfreemap.org">OpenFreeMap</a>, © <a href="https://openmaptiles.org/">OpenMapTiles</a>, data fra <a href="https://www.openstreetmap.org/copyright">OpenStreetMaps bidragydere</a>. Vejafstandene i bilen kommer også fra OpenStreetMap.</p>
+    </div>
+  </footer>
+</body>
+</html>

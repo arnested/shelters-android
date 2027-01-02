@@ -217,6 +217,21 @@ The Play Console also asks for a store page and a closed test. An internal test
 does not need them. The pictures and the texts for the store page are in the
 `play-store` folder.
 
+## Website
+
+The website <https://shelters.arnested.dk> tells about the app in Danish and
+English. The pages are in the `site` folder, and the pictures come from the
+`play-store` folder. If you push a change of these folders to `main`, a workflow
+publishes the website on GitHub Pages.
+
+To see the website on your computer, run these commands, and open
+<http://localhost:8000>:
+
+```bash
+site/build.sh build/site
+python3 -m http.server --directory build/site
+```
+
 ## Maintenance
 
 Dependabot opens pull requests every month for libraries, plugins, the Gradle
