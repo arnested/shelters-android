@@ -13,7 +13,9 @@ import androidx.car.app.model.PaneTemplate
 import androidx.car.app.model.Row
 import androidx.car.app.model.Template
 import dk.arnested.shelters.core.AppState
+import dk.arnested.shelters.core.Section
 import dk.arnested.shelters.core.licenses
+import dk.arnested.shelters.core.privacyPolicy
 import dk.arnested.shelters.core.R as CoreR
 
 /** The license of the app and of the data, each in its own row. GeoFA requires the credit. */
@@ -42,19 +44,25 @@ class AboutScreen(
         state.index.value?.changedOn?.let {
             pane.addRow(Row.Builder().setTitle(carContext.getString(CoreR.string.about_changed, it)).build())
         }
-        pane.addAction(
-            Action
-                .Builder()
-                .setTitle(carContext.getString(CoreR.string.licenses))
-                .setOnClickListener { screenManager.push(LicensesScreen(carContext)) }
-                .build(),
-        )
+        // A car shows two buttons at most.
+        pane.addAction(longText(CoreR.string.privacy) { carContext.privacyPolicy() })
+        pane.addAction(longText(CoreR.string.licenses) { carContext.licenses() })
         return PaneTemplate
             .Builder(pane.build())
             .setTitle(carContext.getString(CoreR.string.about))
             .setHeaderAction(Action.BACK)
             .build()
     }
+
+    private fun longText(
+        @StringRes title: Int,
+        sections: () -> List<Section>,
+    ): Action =
+        Action
+            .Builder()
+            .setTitle(carContext.getString(title))
+            .setOnClickListener { screenManager.push(LongTextScreen(carContext, title, sections())) }
+            .build()
 
     private fun row(
         @StringRes title: Int,
@@ -67,19 +75,18 @@ class AboutScreen(
             .build()
 }
 
-/** The licenses require that the app contains their full text. The car shows it only when it is parked. */
-class LicensesScreen(
+/** The licenses and the privacy policy must be in the app. The car shows the text only when it is parked. */
+class LongTextScreen(
     carContext: CarContext,
+    @param:StringRes private val title: Int,
+    sections: List<Section>,
 ) : Screen(carContext) {
-    private val text =
-        carContext.licenses().joinToString("\n\n") { license ->
-            (listOf(license.title) + license.paragraphs).joinToString("\n\n")
-        }
+    private val text = sections.joinToString("\n\n") { (listOf(it.title) + it.paragraphs).joinToString("\n\n") }
 
     override fun onGetTemplate(): Template =
         LongMessageTemplate
             .Builder(text)
-            .setTitle(carContext.getString(CoreR.string.licenses))
+            .setTitle(carContext.getString(title))
             .setHeaderAction(Action.BACK)
             .build()
 }

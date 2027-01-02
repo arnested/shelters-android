@@ -607,8 +607,21 @@ class ScreensTest {
 
     @Test
     fun `shows the licenses of the libraries`() {
-        val text = assertIs<LongMessageTemplate>(LicensesScreen(carContext).onGetTemplate()).message.toString()
+        assertTrue(longTextBehind("Licenser").startsWith("Apache License 2.0"))
+    }
 
-        assertTrue(text.startsWith("Apache License 2.0"))
+    @Test
+    fun `shows the privacy policy`() {
+        val text = longTextBehind("Privatlivspolitik")
+
+        assertTrue(text.startsWith("Privatlivspolitik for appen Sheltere\n\nArne"))
+        assertTrue("\n\nBilens rækkevidde\n\n" in text)
+    }
+
+    private fun longTextBehind(button: String): String {
+        val about = AboutScreen(carContext, loadedState())
+        val actions = assertIs<PaneTemplate>(about.onGetTemplate()).pane.actions
+        actions.single { it.title.toString() == button }.click()
+        return assertIs<LongMessageTemplate>(screens.top.onGetTemplate()).message.toString()
     }
 }

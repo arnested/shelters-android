@@ -67,9 +67,11 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dk.arnested.shelters.core.SEPARATOR
+import dk.arnested.shelters.core.Section
 import dk.arnested.shelters.core.facilityFacts
 import dk.arnested.shelters.core.licenses
 import dk.arnested.shelters.core.nameOf
+import dk.arnested.shelters.core.privacyPolicy
 import dk.arnested.shelters.core.stayFacts
 import dk.arnested.shelters.core.textOf
 import dk.arnested.shelters.data.NearbySite
@@ -103,7 +105,8 @@ fun Panel(
                 is Page.OfSite -> SitePage(page.site, model)
                 is Page.OfShelter -> ShelterPage(page.shelter, position, model)
                 Page.About -> AboutPage(model)
-                Page.Licenses -> LicensesPage(model)
+                Page.Licenses -> LongTextPage(CoreR.string.licenses, model) { licenses() }
+                Page.Privacy -> LongTextPage(CoreR.string.privacy, model) { privacyPolicy() }
             }
         }
     }
@@ -116,6 +119,7 @@ private fun keyOf(page: Page?): String =
         is Page.OfShelter -> "shelter ${page.shelter.id}"
         Page.About -> "about"
         Page.Licenses -> "licenses"
+        Page.Privacy -> "privacy"
     }
 
 @Composable
@@ -342,23 +346,35 @@ private fun AboutPage(model: PhoneModel) {
         )
         AboutSection(stringResource(R.string.about_map), null, stringResource(R.string.about_map_text))
         AboutSection(stringResource(R.string.about_libraries), null, stringResource(R.string.about_libraries_text))
+        OutlinedButton(onClick = model::openPrivacy, Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+            Text(stringResource(CoreR.string.privacy))
+        }
         OutlinedButton(onClick = model::openLicenses, Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
             Text(stringResource(CoreR.string.licenses))
         }
     }
 }
 
-/** The licenses require that the app contains their full text. */
+/** The licenses and the privacy policy must be in the app. */
 @Composable
-private fun LicensesPage(model: PhoneModel) {
+private fun LongTextPage(
+    @StringRes title: Int,
+    model: PhoneModel,
+    read: Context.() -> List<Section>,
+) {
     val context = LocalContext.current
-    val licenses = remember { context.licenses() }
-    PageTitle(stringResource(CoreR.string.licenses), model::goBack)
+    val sections = remember(title) { context.read() }
+    val link = linkStyles()
+    PageTitle(stringResource(title), model::goBack)
     LazyColumn(contentPadding = bottomPadding()) {
-        for (license in licenses) {
-            item { Heading(license.title) }
-            items(license.paragraphs) {
-                Text(it, Modifier.padding(horizontal = 16.dp, vertical = 4.dp), style = MaterialTheme.typography.bodySmall)
+        for (section in sections) {
+            item { Heading(section.title) }
+            items(section.paragraphs) {
+                Text(
+                    withLinks(it, link),
+                    Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                    style = MaterialTheme.typography.bodySmall,
+                )
             }
         }
     }
@@ -370,13 +386,16 @@ private fun AboutSection(
     fact: String?,
     html: String,
 ) {
-    val link = TextLinkStyles(SpanStyle(MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline))
+    val link = linkStyles()
     Heading(title)
     Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
         Text(AnnotatedString.fromHtml(html, link))
         fact?.let { Text(it) }
     }
 }
+
+@Composable
+private fun linkStyles() = TextLinkStyles(SpanStyle(MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline))
 
 @Composable
 private fun PageTitle(

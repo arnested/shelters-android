@@ -22,6 +22,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
@@ -347,6 +348,18 @@ class PhoneScreenTest {
 
         compose.onNodeWithText("Apache License 2.0").assertExists()
         assertTrue(compose.activity.licenses().any { it.title == "Maplibre Native" })
+        compose.onNodeWithContentDescription("Tilbage").performClick()
+        compose.onNodeWithText("Shelterdata").assertExists()
+    }
+
+    @Test
+    fun `shows the privacy policy and goes back`() {
+        start()
+        compose.onNodeWithContentDescription("Om").performClick()
+
+        compose.onNodeWithText("Privatlivspolitik").performScrollTo().performClick()
+
+        compose.onNodeWithText("Din placering").assertExists()
         compose.onNodeWithContentDescription("Tilbage").performClick()
         compose.onNodeWithText("Shelterdata").assertExists()
     }

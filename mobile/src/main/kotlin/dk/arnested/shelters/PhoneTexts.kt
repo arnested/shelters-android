@@ -1,6 +1,10 @@
 package dk.arnested.shelters
 
 import android.content.Context
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
 import kotlin.math.roundToInt
 
 /** For example "450 m", "1.2 km" and "13 km". */
@@ -58,3 +62,18 @@ private val emailAddress = Regex("""[\w.+-]+@[\w-]+(?:\.[\w-]+)+""")
 
 /** The email address in a text such as "Booking via mail: info@example.com". */
 internal fun emailAddressOf(link: String?): String? = linkTextOf(link)?.let(emailAddress::find)?.value
+
+/** The last sign cannot be a punctuation mark, because that belongs to the sentence. */
+private val linkInText = Regex("""https?://[^\s<>()]*[^\s<>().,:;]""")
+
+/** Makes the web addresses in a text open when the user taps them. */
+internal fun withLinks(
+    text: String,
+    styles: TextLinkStyles?,
+): AnnotatedString =
+    buildAnnotatedString {
+        append(text)
+        for (link in linkInText.findAll(text)) {
+            addLink(LinkAnnotation.Url(link.value, styles), link.range.first, link.range.last + 1)
+        }
+    }

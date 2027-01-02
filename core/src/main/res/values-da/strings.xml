@@ -51,4 +51,5 @@
     <string name="about_data_license">Licens: CC BY 4.0. Appen har tilpasset data.</string>
     <string name="about_changed">Seneste ændring i data: %1$s</string>
     <string name="licenses">Licenser</string>
+    <string name="privacy">Privatlivspolitik</string>
 </resources>

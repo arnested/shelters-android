@@ -1,6 +1,7 @@
 package dk.arnested.shelters
 
 import android.content.Context
+import androidx.compose.ui.text.LinkAnnotation
 import androidx.test.core.app.ApplicationProvider
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -109,5 +110,16 @@ class PhoneTextsTest {
     fun `the permission messages in English fit in two lines in Android Auto`() {
         assertTrue(context.getString(CarR.string.permission_message).length <= 90)
         assertTrue(context.getString(CarR.string.range_message).length <= 90)
+    }
+
+    @Test
+    fun `finds the web addresses in a text without the punctuation`() {
+        val text = withLinks("Se https://example.com/a, og (http://example.com/b).", null)
+
+        assertEquals("Se https://example.com/a, og (http://example.com/b).", text.text)
+        assertEquals(
+            listOf("https://example.com/a", "http://example.com/b"),
+            text.getLinkAnnotations(0, text.length).map { (it.item as LinkAnnotation.Url).url },
+        )
     }
 }

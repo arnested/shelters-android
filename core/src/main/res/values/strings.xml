@@ -51,4 +51,5 @@
     <string name="about_data_license">License: CC BY 4.0. The app adapted the data.</string>
     <string name="about_changed">Newest change in the data: %1$s</string>
     <string name="licenses">Licenses</string>
+    <string name="privacy">Privacy policy</string>
 </resources>

@@ -62,6 +62,10 @@ sealed interface Page {
     data object Licenses : Page {
         override val position = null
     }
+
+    data object Privacy : Page {
+        override val position = null
+    }
 }
 
 /** What the map moves to. */
@@ -202,6 +206,10 @@ class PhoneModel(
 
     fun openLicenses() {
         mutablePages.value = listOf(Page.About, Page.Licenses)
+    }
+
+    fun openPrivacy() {
+        mutablePages.value = listOf(Page.About, Page.Privacy)
     }
 
     /** Closes the page, or clears the search if no page is open. */

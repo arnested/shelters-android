@@ -118,6 +118,9 @@ Permissions have rules too:
 * The app works without each permission. A user who says no can still search.
 * The range is an extra. If the car does not tell it, show nothing.
 * The app does not save the position, and it does not save or send the range.
+* If the app starts to save or send something new, change the privacy policy in
+  the same change. It is in `PRIVACY.md` and `PRIVACY.da.md`, with copies in the
+  `raw` folders of `core`.
 
 ## Data
 

@@ -226,6 +226,13 @@ library is not in these files, `./gradlew lint` fails. If Dependabot updates
 MapLibre, compare `2-map.txt` with
 [the license list of MapLibre][maplibre-licenses].
 
+## Privacy
+
+The [privacy policy](PRIVACY.md) is also in [Danish](PRIVACY.da.md). Google Play
+needs the address of the policy, and the policy must be in the app. That is why
+`core` has a copy of each file in the `raw` folders. If you change the policy,
+change the copy too. A test fails if they are different.
+
 ## License
 
 The code has the [MIT License](LICENSE.md).
