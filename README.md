@@ -206,7 +206,8 @@ cars. For example, `versionCode` 3 becomes 30 and 31.
 10. Install the app from Google Play in the car or on the phone.
 
 The Play Console also asks for a store page and a closed test. An internal test
-does not need them.
+does not need them. The pictures and the texts for the store page are in the
+`play-store` folder.
 
 ## Maintenance
 

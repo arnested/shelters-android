@@ -1,0 +1,25 @@
+Find et sted at sove i naturen. Appen viser mere end 1.800 sheltere i hele Danmark, både på telefonen og på skærmen i bilen.
+
+Det kan du med appen:
+• Se de nærmeste sheltere på et kort og i en liste
+• Søge på navn, by, vej eller kommune
+• Se antal pladser, og om der er booking, betaling og vandhane, når det er oplyst
+• Starte navigationen til en shelter
+
+På telefonen kan du også åbne en hjemmeside, ringe op eller skrive en mail, når shelteren har de oplysninger.
+
+I BILEN
+Appen virker med Android Auto og i biler med Google indbygget. Hvis bilen oplyser sin rækkevidde, kan appen vise, om du kan nå frem til en shelter.
+
+UDEN NET
+Appen har altid en kopi af listen over sheltere. Du kan derfor søge og finde de nærmeste, selv om der ikke er dækning i skoven. Uden net viser telefonen kun de dele af kortet, som du har set før.
+
+DIT PRIVATLIV
+Appen har ingen reklamer og kræver ingen konto. Den bruger din placering til at finde de nærmeste sheltere, men gemmer den ikke. Du kan også søge uden at give adgang til din placering.
+
+OM DATA
+Oplysningerne om sheltere kommer fra GeoFA, som er en fælles offentlig database for kommunerne i Danmark: https://www.geodanmark.dk. De bliver skrevet ind af mennesker og kan være forkerte eller forældede. Kontrollér derfor reglerne for stedet, før du tager afsted. Appen er ikke en officiel app fra kommunerne eller GeoDanmark.
+
+Kortet på telefonen kommer fra OpenFreeMap og bruger data fra OpenStreetMaps bidragydere.
+
+Appen er på dansk og engelsk, og kildekoden er åben: https://github.com/arnested/shelters-android

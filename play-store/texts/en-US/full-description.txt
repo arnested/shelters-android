@@ -1,0 +1,27 @@
+Find a place to sleep in nature. The app shows more than 1,800 shelters in all of Denmark, on your phone and on the screen in your car. A shelter is a simple wooden hut with an open side, where you can spend the night.
+
+With the app, you can:
+• See the nearest shelters on a map and in a list
+• Search by name, town, road or municipality
+• See the number of places, and if there is booking, payment and a water tap, when this is known
+• Start the navigation to a shelter
+
+On the phone, you can also open a website, call a number or write an email, when the shelter has this information.
+
+IN THE CAR
+The app works with Android Auto and in cars with Google built-in. If the car shares its range, the app can show if you can reach a shelter.
+
+WITHOUT A NETWORK CONNECTION
+The app always has a copy of the list of shelters. You can search and find the nearest ones, even if there is no signal in the forest. Without a connection, the phone shows only the parts of the map that you looked at before.
+
+YOUR PRIVACY
+The app has no ads and needs no account. It uses your location to find the nearest shelters, but it does not save it. You can also search without access to your location.
+
+ABOUT THE DATA
+The information about the shelters comes from GeoFA, a shared public database for the municipalities in Denmark: https://www.geodanmark.dk. People write the information by hand, and it can be wrong or old. Read the rules for the place before you go. The app is not an official app from the municipalities or GeoDanmark.
+
+The descriptions of the shelters are mostly in Danish.
+
+The map on the phone comes from OpenFreeMap and uses data from OpenStreetMap contributors.
+
+The app is in Danish and English, and the source code is open: https://github.com/arnested/shelters-android
