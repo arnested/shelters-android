@@ -12,6 +12,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import dk.arnested.shelters.core.AppState
 import dk.arnested.shelters.core.LocationSource
 import dk.arnested.shelters.core.ShelterRepository
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 class SheltersSession(
@@ -22,6 +23,8 @@ class SheltersSession(
     override fun onCreateScreen(intent: Intent): Screen {
         val state = AppState(repository, createLocationSource(carContext))
         val range = RangeState(createRangeSource(carContext))
+        // The first list waits for this file, so read it before the car finds its position.
+        lifecycleScope.launch(Dispatchers.IO) { Roads.of(carContext) }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 state.checkLocationPermission()

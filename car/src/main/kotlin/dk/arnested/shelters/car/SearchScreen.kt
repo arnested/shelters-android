@@ -92,12 +92,13 @@ class SearchScreen(
 
     private fun results(index: ShelterIndex): ItemList {
         val limit = carContext.rowLimit(ConstraintManager.CONTENT_LIMIT_TYPE_LIST, MOST_ROWS)
+        val distance = state.position.value?.let(carContext::roadDistancesFrom)
         val message = if (query.isBlank()) CoreR.string.search_help else CoreR.string.search_nothing
         return ItemList
             .Builder()
             .setNoItemsMessage(carContext.getString(message))
             .apply {
-                for (nearby in index.search.search(query, state.position.value, limit)) {
+                for (nearby in index.search.search(query, limit, distance)) {
                     addItem(
                         carContext.siteRow(nearby) {
                             // A late tap must not replace the way back.

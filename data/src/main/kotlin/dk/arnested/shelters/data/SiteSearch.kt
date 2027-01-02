@@ -34,13 +34,20 @@ class SiteSearch(
         query: String,
         from: Position?,
         limit: Int,
+    ): List<NearbySite> = search(query, limit, from?.let { it::distanceTo })
+
+    /** The [distance] is null if the position is unknown. */
+    fun search(
+        query: String,
+        limit: Int,
+        distance: ((Position) -> Double)?,
     ): List<NearbySite> {
         val normalized = normalize(query)
         if (normalized.isEmpty()) return emptyList()
         val words = normalized.split(' ')
         return entries
             .filter { entry -> words.all { isFound(it, entry) } }
-            .map { entry -> entry to NearbySite(entry.site, from?.let { entry.site.position.distanceTo(it) }) }
+            .map { entry -> entry to NearbySite(entry.site, distance?.invoke(entry.site.position)) }
             .sortedWith(
                 compareBy<Pair<Entry, NearbySite>> { (entry, _) -> rank(entry, normalized) }
                     .thenBy { (_, nearby) -> nearby.distance ?: 0.0 }

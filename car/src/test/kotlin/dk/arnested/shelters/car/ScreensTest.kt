@@ -34,6 +34,7 @@ import dk.arnested.shelters.core.ShelterRepository
 import dk.arnested.shelters.core.descriptionOf
 import dk.arnested.shelters.core.nameOf
 import dk.arnested.shelters.data.Position
+import dk.arnested.shelters.data.RoadDistances
 import dk.arnested.shelters.data.ShelterStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -41,6 +42,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.launch
 import org.junit.Rule
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
@@ -53,6 +55,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertNotSame
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
@@ -498,6 +501,64 @@ class ScreensTest {
 
         assertEquals(2, row.texts.size)
         assertEquals("Rækkevidde: \u00A0", row.lines().last())
+    }
+
+    @Test
+    fun `tells that the car cannot reach the other end of the country`() {
+        // It is 196 kilometers in a straight line to Sønderborg, and 323 kilometers on the road.
+        val state = loadedState(copenhagen)
+        val sonderborg = Position(54.9094, 9.7892)
+        val site =
+            state.index.value!!
+                .sites
+                .minBy { it.position.distanceTo(sonderborg) }
+        val range = RangeState(ranges)
+        val job =
+            CoroutineScope(Dispatchers.Unconfined).launch {
+                launch { range.track() }
+                state.trackPosition()
+            }
+
+        fun rangeAt(meters: Double): String {
+            ranges.meters.value = meters
+            val screen = ShelterScreen(carContext, state, range, site.shelters.first())
+            return assertIs<PaneTemplate>(screen.onGetTemplate())
+                .pane.rows
+                .first()
+                .lines()
+                .last()
+        }
+
+        assertEquals("Uden for bilens rækkevidde: \u00A0", rangeAt(280_000.0))
+        assertEquals("Tæt på bilens rækkevidde: \u00A0", rangeAt(380_000.0))
+        assertEquals("Rækkevidde: \u00A0", rangeAt(500_000.0))
+        job.cancel()
+    }
+
+    @Test
+    fun `lists no sites on the other side of a fjord`() {
+        // Hundested. The ferry to the other side takes cars, but the road is more than 100 kilometers.
+        locations.position.value = Position(55.9640, 11.8500)
+        val rows = nearbyTemplate(startApp()).itemList!!.rows()
+
+        val places = rows.map { it.metadata!!.place!!.location }
+        assertEquals(6, places.size)
+        assertTrue(places.none { it.longitude < 11.80 && it.latitude > 55.85 }, places.toString())
+    }
+
+    @Test
+    fun `tells where the road distances come from`() {
+        val rows = assertIs<PaneTemplate>(AboutScreen(carContext, loadedState()).onGetTemplate()).pane.rows
+
+        // All cars show four rows.
+        assertTrue(rows.size <= 4)
+        assertEquals("Vejafstande", rows.last().title())
+        assertEquals(listOf("Kilde: OpenStreetMaps bidragydere. Licens: ODbL"), rows.last().lines())
+    }
+
+    @Test
+    fun `can read the road distances in the app`() {
+        assertNotSame(RoadDistances.NONE, Roads.of(carContext))
     }
 
     @Test

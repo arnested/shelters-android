@@ -42,8 +42,8 @@ Correct the formatting, and then run all checks:
   rule off to make the build pass.
 * Look at each change of a screen in an emulator. Use a phone emulator for
   `mobile`, and a car emulator for `car`.
-* If you change `car`, remember that the same screens run in Android Auto. Only a
-  real phone with the Desktop Head Unit can show them there.
+* If you change `car`, remember that the same screens run in Android Auto. Only
+  a real phone with the Desktop Head Unit can show them there.
 * If you change a text, a color or a layout, look at Danish and English, and at
   light and dark mode.
 
@@ -75,6 +75,11 @@ Correct the formatting, and then run all checks:
   fills the whole list in a car.
 * During a search, the map on the phone shows only the results and moves to them.
   When the user clears the search, the map goes back.
+* The car shows an estimate of the distance on the road, and sorts the shelters
+  by it. A straight line is wrong in a country with fjords and belts. The phone
+  shows the straight line, because its user can also walk or ride a bicycle.
+* Ferries are not roads. If only a ferry goes to a place, the car shows the
+  straight line with 30 percent more.
 * The app does not guide the user on foot from the car to the shelter. The owner
   decided against that.
 
@@ -84,6 +89,10 @@ Correct the formatting, and then run all checks:
   there.
 * `car` has all screens for cars. `automotive` and `mobile` add only what is
   different between Android Automotive OS and Android Auto.
+* `RoadDistances.kt` and `tools/road-distances/make_roads.py` have the same
+  calculation. The script measures the error, so change both together.
+* Do not ask a server for the road distance. The app works without a network
+  connection, and it does not send the position.
 * The map on the phone uses MapLibre and OpenFreeMap. Use the OpenGL version of
   MapLibre, because some older phones do not have Vulkan.
 * `DarkMap.kt` makes the dark map from the light map. The dark maps of
@@ -138,10 +147,12 @@ Permissions have rules too:
 ## Licenses
 
 * The About page must show which license belongs to the app, the data and the
-  map. The code has MIT, the data has CC BY 4.0, and the map data has ODbL.
+  map. The code has MIT, the data has CC BY 4.0, and the map data has ODbL. In
+  the car, the road distances also have ODbL.
 * Keep the credit on the map of the phone.
 * Do not mix data from GeoFA and OpenStreetMap in one database. ODbL has rules
-  for a database that contains data from OpenStreetMap.
+  for a database that contains data from OpenStreetMap. That is why no shelter
+  has a part in the choice of points for `roads.json`.
 * If you add a library, add its license to `assets/licenses` in `core` or
   `mobile`. `./gradlew lint` fails if a library is not there.
 * Do not use logos, names or exact copies of cars and other brands in the

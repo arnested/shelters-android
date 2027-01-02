@@ -32,8 +32,14 @@ data class NearbySite(
 fun List<Site>.nearestTo(
     position: Position,
     limit: Int,
+): List<NearbySite> = nearest(limit, position::distanceTo)
+
+/** The sites with the shortest [distance]. */
+fun List<Site>.nearest(
+    limit: Int,
+    distance: (Position) -> Double,
 ): List<NearbySite> =
-    map { NearbySite(it, it.position.distanceTo(position)) }
+    map { NearbySite(it, distance(it.position)) }
         .sortedBy { it.distance }
         .take(limit)
 

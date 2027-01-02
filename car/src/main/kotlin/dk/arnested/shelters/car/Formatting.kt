@@ -84,7 +84,7 @@ internal fun joinWithDistance(
     }
 }
 
-/** Tells if the car can reach a place that is [distance] meters away in a straight line. */
+/** Tells if the car can reach a place that is [distance] meters away on the road. */
 internal fun Context.rangeText(
     range: Double,
     distance: Double?,
@@ -93,7 +93,7 @@ internal fun Context.rangeText(
         when {
             distance == null -> R.string.range
             distance > range -> R.string.range_too_far
-            distance * ROAD_FACTOR > range -> R.string.range_close
+            distance > range * (1 - RESERVE) -> R.string.range_close
             else -> R.string.range
         }
     // The car writes the distance in place of this character.
@@ -104,8 +104,8 @@ internal fun Context.rangeText(
     }
 }
 
-/** A road is longer than the straight line. */
-private const val ROAD_FACTOR = 1.3
+/** The distance and the range are both estimates, and the driver needs some energy at the shelter. */
+private const val RESERVE = 0.2
 
 internal fun distanceOf(meters: Double): Distance =
     when {

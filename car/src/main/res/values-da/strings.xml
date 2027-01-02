@@ -12,4 +12,7 @@
     <string name="range_allow">Tillad rækkevidde</string>
     <string name="range_message">Appen kan vise, om bilen kan nå frem til en shelter. Den skal have adgang til bilens rækkevidde.</string>
     <string name="range_denied">Tillad adgang til bilens oplysninger i bilens indstillinger</string>
+
+    <string name="about_roads">Vejafstande</string>
+    <string name="about_roads_source">Kilde: OpenStreetMaps bidragydere. Licens: ODbL</string>
 </resources>

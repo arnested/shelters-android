@@ -18,7 +18,7 @@ import dk.arnested.shelters.core.licenses
 import dk.arnested.shelters.core.privacyPolicy
 import dk.arnested.shelters.core.R as CoreR
 
-/** The license of the app and of the data, each in its own row. GeoFA requires the credit. */
+/** The licenses of the app, the shelters and the roads, each in its own row. The licenses require the credit. */
 class AboutScreen(
     carContext: CarContext,
     private val state: AppState,
@@ -44,6 +44,7 @@ class AboutScreen(
         state.index.value?.changedOn?.let {
             pane.addRow(Row.Builder().setTitle(carContext.getString(CoreR.string.about_changed, it)).build())
         }
+        pane.addRow(row(R.string.about_roads, listOf(carContext.getString(R.string.about_roads_source))))
         // A car shows two buttons at most.
         pane.addAction(longText(CoreR.string.privacy) { carContext.privacyPolicy() })
         pane.addAction(longText(CoreR.string.licenses) { carContext.licenses() })

@@ -12,4 +12,7 @@
     <string name="range_allow">Allow range</string>
     <string name="range_message">The app can show if the car can reach a shelter. It needs access to the range of the car.</string>
     <string name="range_denied">Allow access to the information of the car in the settings of the car</string>
+
+    <string name="about_roads">Road distances</string>
+    <string name="about_roads_source">Source: OpenStreetMap contributors. License: ODbL</string>
 </resources>

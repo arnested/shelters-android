@@ -36,8 +36,8 @@ class RangeTest {
     fun `tells if the car can reach the place`() {
         assertEquals("Rækkevidde: #", context.textFor(130_000.0, null))
         assertEquals("Rækkevidde: #", context.textFor(130_000.0, 0.0))
-        assertEquals("Rækkevidde: #", context.textFor(130_000.0, 99_900.0))
-        assertEquals("Tæt på bilens rækkevidde: #", context.textFor(130_000.0, 100_100.0))
+        assertEquals("Rækkevidde: #", context.textFor(130_000.0, 103_900.0))
+        assertEquals("Tæt på bilens rækkevidde: #", context.textFor(130_000.0, 104_100.0))
         assertEquals("Tæt på bilens rækkevidde: #", context.textFor(130_000.0, 129_900.0))
         assertEquals("Uden for bilens rækkevidde: #", context.textFor(130_000.0, 130_100.0))
     }

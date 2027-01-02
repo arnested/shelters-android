@@ -15,7 +15,7 @@ import dk.arnested.shelters.core.AppState
 import dk.arnested.shelters.data.NearbySite
 import dk.arnested.shelters.data.Position
 import dk.arnested.shelters.data.Site
-import dk.arnested.shelters.data.nearestTo
+import dk.arnested.shelters.data.nearest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import dk.arnested.shelters.core.R as CoreR
@@ -65,7 +65,7 @@ class NearbyScreen(
         val index = state.index.value ?: return
         val position = state.position.value ?: return
         val limit = carContext.rowLimit(ConstraintManager.CONTENT_LIMIT_TYPE_PLACE_LIST, MOST_ROWS)
-        sites = index.sites.nearestTo(position, limit).map { it.site }
+        sites = index.sites.nearest(limit, carContext.roadDistancesFrom(position)).map { it.site }
         listedFrom = position
         measuredFrom = position
     }
@@ -116,12 +116,13 @@ class NearbyScreen(
     private fun list(
         sites: List<Site>,
         position: Position,
-    ): ItemList =
-        ItemList
+    ): ItemList {
+        val distance = carContext.roadDistancesFrom(position)
+        return ItemList
             .Builder()
             .apply {
                 sites.forEachIndexed { i, site ->
-                    val nearby = NearbySite(site, site.position.distanceTo(position))
+                    val nearby = NearbySite(site, distance(site.position))
                     addItem(
                         carContext.siteRow(nearby, marker = (i + 1).toString()) {
                             screenManager.push(siteOrShelterScreen(carContext, state, range, site))
@@ -129,6 +130,7 @@ class NearbyScreen(
                     )
                 }
             }.build()
+    }
 
     private fun actionStrip(): ActionStrip =
         ActionStrip

@@ -36,10 +36,18 @@ OpenStreetMap. It is free and needs no key. Without a network connection, the
 phone shows the parts of the map that you looked at before. The shelters are
 always on the map.
 
+In the car, the distances are estimates of the distance on the road. On the
+phone, they are in a straight line. The app for cars contains a file with road
+distances from OpenStreetMap. That is why it needs no network connection and does
+not send your position. Ferries are not roads. If only a ferry goes to a place,
+the app uses the straight line and adds 30 percent. The
+[guide for the file](tools/road-distances/README.md) tells how good the
+estimates are.
+
 The app reads the range of the car only after you allow it. The app compares the
-range with the distance in a straight line, and a road is longer. That is why the
-app also warns you when the shelter is close to the limit. The app does not save
-or send the range.
+range with the road distance. It also warns you when the car has less than 20
+percent of the range left at the shelter. The app does not save or send the
+range.
 
 ## Modules
 
@@ -77,8 +85,8 @@ the app with this command:
 
 ## Run the app in Android Auto
 
-Google's [Desktop Head Unit][dhu] shows Android Auto on your computer. It needs a
-real phone.
+Google's [Desktop Head Unit][dhu] shows Android Auto on your computer. It needs
+a real phone.
 
 1. Install the Desktop Head Unit:
 
@@ -134,8 +142,8 @@ accept it. Before you install a new release, uninstall the old one.
 
 ## Test in a real car
 
-You need a developer account in the [Play Console][play-console]. You also need a
-car with Google Play, or a phone and a car with Android Auto. An internal test
+You need a developer account in the [Play Console][play-console]. You also need
+a car with Google Play, or a phone and a car with Android Auto. An internal test
 has no review of the quality rules for cars.
 
 ### Make the upload key
@@ -219,6 +227,8 @@ wrapper and GitHub Actions. It does not update these versions:
 * `targetSdk` in `build.gradle.kts`. Google Play has a
   [minimum version][target-sdk] that changes every year.
 * The JDK version in `.github/workflows`.
+* The road distances. Make the file again when Denmark gets a new bridge or an
+  important new road. The [guide](tools/road-distances/README.md) tells how.
 
 The app contains the licenses of its libraries, because those licenses require
 it. The texts are in the `licenses` folders of `core` and `mobile`. If a new
@@ -245,6 +255,9 @@ The map in the phone app comes from [OpenFreeMap]. The map data is
 © [OpenStreetMap contributors][osm] and has the license [ODbL][odbl]. The map
 design is © [OpenMapTiles][omt] and has the license [CC BY 4.0][cc-by]. The app
 changes the colors for dark mode.
+
+The road distances in `car/src/main/assets/roads.json` also come from
+© [OpenStreetMap contributors][osm]. The file has the license [ODbL][odbl].
 
 [OpenFreeMap]: https://openfreemap.org
 [dhu]: https://developer.android.com/training/cars/testing/dhu

@@ -23,7 +23,12 @@ dependencies {
 }
 
 tasks.test {
-    val bundled = rootProject.file("core/src/main/assets/shelters.geojson")
-    inputs.file(bundled).withPathSensitivity(PathSensitivity.NONE)
-    systemProperty("bundledShelters", bundled.path)
+    for ((name, path) in mapOf(
+        "bundledShelters" to "core/src/main/assets/shelters.geojson",
+        "bundledRoads" to "car/src/main/assets/roads.json",
+    )) {
+        val bundled = rootProject.file(path)
+        inputs.file(bundled).withPathSensitivity(PathSensitivity.NONE)
+        systemProperty(name, bundled.path)
+    }
 }
